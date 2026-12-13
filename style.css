@@ -12,3 +12,7 @@
 .dialogue-copy .dialogue-top{margin-bottom:4px}
 .dialogue-copy p{margin-top:7px}
 @media(max-width:560px){.dialogue-head.has-portrait{grid-template-columns:72px minmax(0,1fr);gap:10px;min-height:98px}.character-portrait{width:72px;height:98px}.dialogue-copy p{font-size:14px;line-height:1.72}}
+
+.location-name{position:absolute;top:calc(env(safe-area-inset-top) + 145px);right:20px;color:#e7d5b5;font-size:10px;letter-spacing:.2px;text-shadow:0 2px 8px #000;background:#10192395;border:1px solid #ffffff1c;padding:5px 10px;border-radius:20px;pointer-events:none}
+.objective{background:linear-gradient(110deg,#101923d9,#28323bd9);box-shadow:0 4px 18px #0003}
+@media(max-width:560px){.location-name{right:14px;top:calc(env(safe-area-inset-top) + 150px)}}
