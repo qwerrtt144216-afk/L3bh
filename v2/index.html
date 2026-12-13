@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loading"><div class="mark">N</div><b>آخر من بقي</b><small>تهيئة المشهد الأول...</small></div>
+<div id="loading"><div class="mark">N</div><b>آخر من بقي</b><small>تهيئة المشهد الأول... إذا توقف التحميل ستظهر رسالة توضح السبب.</small></div>
 <main id="app">
  <div id="world"></div>
  <header><div><b>آخر من بقي</b><small>إعادة بناء — النسخة الثانية</small></div><div class="chapter" id="chapter">الفصل الأول · يوم عادي</div><button id="sound" aria-label="الصوت">♫</button></header>
@@ -16,6 +16,31 @@
  <button id="interact" class="interact">تفاعل</button>
  <div id="fade"></div>
 </main>
+<script>
+(function(){
+ const loading=document.getElementById('loading');
+ const report=function(message){
+  if(!loading)return;
+  loading.style.opacity='1';
+  const small=loading.querySelector('small');
+  if(small)small.textContent=message;
+ };
+ window.addEventListener('error',function(e){
+  report('تعذر تشغيل اللعبة: '+(e.message||'فشل تحميل ملفات المشهد')+' — حدّث الصفحة أو جرّب متصفحًا آخر.');
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e.reason;
+  report('تعذر تحميل محرك اللعبة: '+(reason&&reason.message?reason.message:'تحقق من اتصال الإنترنت ثم أعد المحاولة.'));
+ });
+ window.addEventListener('load',function(){
+  setTimeout(function(){
+   if(loading && document.body.contains(loading) && !document.querySelector('#world canvas')){
+    report('لم يبدأ عرض المشهد. تأكد من الإنترنت وتفعيل JavaScript، ثم أعد تحميل الصفحة.');
+   }
+  },7000);
+ });
+})();
+</script>
 <script src="story.js"></script>
 <script type="module" src="game.js"></script>
 </body></html>
