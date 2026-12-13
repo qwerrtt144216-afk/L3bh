@@ -42,5 +42,16 @@
 })();
 </script>
 <script src="story.js"></script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js" onerror="(function(){var s=document.querySelector('#loading small');if(s)s.textContent='تعذر تحميل محرك الرسوم (Three.js). غالبًا الاتصال بمصدر المكتبة محجوب؛ جرّب شبكة أخرى.'})()"></script>
+<script>
+(function(){
+ const loading=document.getElementById('loading');
+ const small=loading&&loading.querySelector('small');
+ window.setTimeout(function(){
+  if(loading && document.body.contains(loading) && !document.querySelector('#world canvas')){
+   if(small)small.textContent='تأخر تشغيل المشهد. غالبًا تعذر تحميل مكتبة الرسوم أو إنشاء WebGL. جرّب تحديث الصفحة أو شبكة إنترنت أخرى.';
+  }
+ },12000);
+})();
+</script>
 </body></html>
