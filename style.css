@@ -16,3 +16,13 @@
 .location-name{position:absolute;top:calc(env(safe-area-inset-top) + 145px);right:20px;color:#e7d5b5;font-size:10px;letter-spacing:.2px;text-shadow:0 2px 8px #000;background:#10192395;border:1px solid #ffffff1c;padding:5px 10px;border-radius:20px;pointer-events:none}
 .objective{background:linear-gradient(110deg,#101923d9,#28323bd9);box-shadow:0 4px 18px #0003}
 @media(max-width:560px){.location-name{right:14px;top:calc(env(safe-area-inset-top) + 150px)}}
+
+/* Cinematic two-character presentation */
+.dialogue{z-index:8;bottom:18px;max-height:32vh;overflow-y:auto;overscroll-behavior:contain;padding:17px 20px 12px;background:linear-gradient(150deg,rgba(7,12,19,.94),rgba(12,18,26,.91));border:1px solid rgba(225,200,160,.26);box-shadow:0 12px 46px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+.dialogue-head{display:block;min-height:0}.dialogue-copy{direction:rtl;width:100%}
+.dialogue-copy p{font-size:15px;line-height:1.85;margin:8px 0 12px;white-space:normal}
+.dialogue-top{display:flex;align-items:center;justify-content:space-between}
+#speaker{font-size:13px;font-weight:800;color:var(--gold)}
+#sceneCount{font-size:10px;color:#aeb8c3}
+.cinema-cue{position:absolute;z-index:7;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);padding:6px 12px;border-radius:30px;background:#0b1420b8;border:1px solid #e4bd8055;color:#f3dfbd;font-size:10px;letter-spacing:.2px;pointer-events:none;white-space:nowrap}
+@media(max-width:560px){.dialogue{bottom:calc(env(safe-area-inset-bottom) + 10px);max-height:34vh;padding:13px 14px 10px}.dialogue-copy p{font-size:14px;line-height:1.75}.cinema-cue{top:calc(env(safe-area-inset-top) + 112px)}}
