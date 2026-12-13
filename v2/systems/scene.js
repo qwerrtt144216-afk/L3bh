@@ -4,7 +4,7 @@ export function createScene(){
  scene.background=new THREE.Color(0x080b10);
  scene.fog=new THREE.FogExp2(0x080b10,.055);
  const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);
- camera.position.set(-1.5,2.35,4.6);
+ camera.position.set(-1.15,2.15,3.55);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.setSize(innerWidth,innerHeight);
@@ -34,10 +34,19 @@ export function createScene(){
  drawTV(false);
  add(new THREE.BoxGeometry(2.7,.14,1.15),mat(0x30251e),room,3.8,.82,-3.9);
  const rug=add(new THREE.BoxGeometry(4,.025,2.5),mat(0x302a27),room,0,.005,-.5);
+ // A distant human-shaped silhouette is revealed only during the horror beats.
+ const presence=new THREE.Group();presence.position.set(.75,0,-3.45);presence.visible=false;scene.add(presence);
+ const shadowMat=new THREE.MeshStandardMaterial({color:0x030405,roughness:1});
+ const shadowBody=add(new THREE.CapsuleGeometry(.29,.72,7,12),shadowMat,presence,0,1.05,0);
+ add(new THREE.SphereGeometry(.235,18,14),shadowMat,presence,0,1.78,0);
+ add(new THREE.BoxGeometry(.12,.72,.13),shadowMat,presence,-.3,1.02,0);
+ add(new THREE.BoxGeometry(.12,.72,.13),shadowMat,presence,.3,1.02,0);
+ const door=add(new THREE.BoxGeometry(1.15,2.45,.12),mat(0x111416),room,5.72,1.22,-3.35);
+ const knob=add(new THREE.SphereGeometry(.055,12,10),mat(0x8b795c,.35,.65),room,5.08,1.15,-3.25);
  const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};addEventListener('resize',resize);
  let aimX=0,aimY=0,drag=null,closeup=true,horror=true,clock=0,flash=0;
  renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
  renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aimX=Math.max(-1.2,Math.min(1.2,aimX+(e.clientX-drag.x)*.004));aimY=Math.max(-.2,Math.min(.45,aimY+(e.clientY-drag.y)*.002));drag={x:e.clientX,y:e.clientY}});
  renderer.domElement.addEventListener('pointerup',()=>drag=null);renderer.domElement.addEventListener('pointercancel',()=>drag=null);
- return {scene,camera,renderer,setCloseup(v){closeup=v},setHorror(v=true){horror=v;drawTV(v);scene.background.set(v?0x05070a:0x17212a);scene.fog.color.set(v?0x05070a:0x17212a);ceiling.intensity=v?4:13;windowGlow.intensity=v?1.4:5;lamp.intensity=v?7:18;renderer.toneMappingExposure=v?.58:.82},flash(){flash=.18},render(dt=.016){clock+=dt;ceiling.intensity=(horror?4:13)+(horror&&Math.sin(clock*1.7)>0.985? -2.6:0);if(flash>0){flash-=dt;ceiling.intensity+=25}if(closeup){camera.position.lerp(new THREE.Vector3(-1.5,2.25,3.45),.055);camera.lookAt(-1.35,1.45,-.4)}else{camera.position.x+=(aimX-camera.position.x)*.025;camera.position.y+=(2.5+aimY-camera.position.y)*.025;camera.position.z+=(7.2-camera.position.z)*.025;camera.lookAt(0,1.1,-1.6)}renderer.render(scene,camera)},setWeather(type){const rainy=type==='rain';scene.background.set(rainy?0x101820:(horror?0x05070a:0x17212a));scene.fog.color.copy(scene.background);windowGlow.intensity=rainy?2.4:(horror?1.4:5)}};
+ return {scene,camera,renderer,setCloseup(v){closeup=v},setHorror(v=true){horror=v;drawTV(v);presence.visible=v;scene.background.set(v?0x05070a:0x17212a);scene.fog.color.set(v?0x05070a:0x17212a);ceiling.intensity=v?2.4:13;windowGlow.intensity=v?.45:5;lamp.intensity=v?4:18;renderer.toneMappingExposure=v?.48:.82},flash(){flash=.18},render(dt=.016){clock+=dt;ceiling.intensity=(horror?4:13)+(horror&&Math.sin(clock*1.7)>0.985? -2.6:0);if(flash>0){flash-=dt;ceiling.intensity+=25}if(closeup){camera.position.lerp(new THREE.Vector3(-1.15,2.15,3.55),.055);camera.lookAt(-1.25,1.62,-1.05)}else{camera.position.x+=(aimX-camera.position.x)*.025;camera.position.y+=(2.5+aimY-camera.position.y)*.025;camera.position.z+=(7.2-camera.position.z)*.025;camera.lookAt(0,1.1,-1.6)}renderer.render(scene,camera)},setWeather(type){const rainy=type==='rain';scene.background.set(rainy?0x101820:(horror?0x05070a:0x17212a));scene.fog.color.copy(scene.background);windowGlow.intensity=rainy?2.4:(horror?1.4:5)}};
 }
