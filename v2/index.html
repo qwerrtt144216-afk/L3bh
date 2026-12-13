@@ -74,7 +74,7 @@
  ];
  function start(){
   if(typeof window.startGame==='function'){window.startGame();return;}
-  fallbackMode=true;document.body.classList.add('fallback-mode');
+  fallbackMode=true;step=0;document.body.classList.add('fallback-mode');
   if(title)title.classList.add('leaving');if(loading)loading.style.display='none';
   if(speaker)speaker.textContent=opening[0][0];if(line)line.textContent=opening[0][1];
   if(next)next.textContent='متابعة ←';
