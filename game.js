@@ -299,13 +299,7 @@ function save(){try{const payload={version:4,chapter:chapterIndex,decisions:bran
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
 function activeZone(){
  const c=chapters[chapterIndex];
- let zoneId=c.zone;
- // The no-Raed branch stays with Khalid and never sends the player to the alley.
- if(chapterIndex===9&&branch['8']==='keepDistance')zoneId='khalid';
- if(chapterIndex===10&&(branch['9']==='tellKhalid'||branch['9']==='delay'))zoneId='khalid';
- // The alternate entry route reaches the side doorway; the default route enters the room.
- if(chapterIndex===16&&branch['15']==='around')zoneId='around';
- if(chapterIndex===17)zoneId='inside';
+ const zoneId=c.zone;
  return zoneId?zones.find(z=>z.id===zoneId)||null:null;
 }
 function blockedAt(x,z){
