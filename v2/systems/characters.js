@@ -92,5 +92,5 @@ export function createCharacters(scene){
   if(pose==='flinch')fahd.body.rotation.z=Math.sin(elapsed*16)*.035;
   else fahd.body.rotation.z=0;
  }
- return {fahd,remoteKhalid,raed,sarah:{root:sarahRoot,get loaded(){return sarahLoaded},get failed(){return sarahFailed}},perform,update};
+ return {fahd,remoteKhalid,raed,sarah:{root:sarahRoot,get loaded(){return sarahLoaded},get failed(){return sarahFailed}},toggleSarahPreview(){sarahRoot.visible=!sarahRoot.visible;return sarahRoot.visible},perform,update};
 }
