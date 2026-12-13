@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>آخر من بقي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="./">آخر من بقي <span>حكاية لا تنتهي عند الوداع</span></a>
+      <div class="top-actions">
+        <button id="soundBtn" class="icon-btn" aria-label="الصوت">♫</button>
+        <button id="restartBtn" class="icon-btn" aria-label="إعادة البداية">↺</button>
+      </div>
+    </header>
+    <section class="stage" id="stage">
+      <div class="sky"></div><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+      <div class="distant-hills"></div><div class="town"></div><div class="foreground"></div>
+      <div class="scene-vignette"></div>
+      <div class="scene-meta"><span id="chapterLabel">الفصل الأول</span><span id="timeLabel">القصيم · 12:18 ظهرًا</span></div>
+      <div class="character-wrap" id="characterWrap">
+        <div class="character" id="character">
+          <div class="hair"></div><div class="face"><span class="eye e1"></span><span class="eye e2"></span><span class="mouth"></span></div><div class="neck"></div><div class="body"></div>
+        </div>
+        <div class="character-name" id="characterName">فهد</div>
+      </div>
+      <div class="ambient" id="ambient">نسمة هواء خفيفة تحرّك أطراف الأشجار.</div>
+    </section>
+    <section class="story-panel">
+      <div class="speaker-row"><span class="speaker-dot"></span><span id="speaker">الراوي</span><span class="line-count" id="lineCount">01</span></div>
+      <p id="dialogue" class="dialogue" aria-live="polite">في القصيم، كان الظهر هادئًا على غير العادة...</p>
+      <div id="choices" class="choices"></div>
+      <div class="panel-footer"><span id="autosave">يُحفظ تقدمك تلقائيًا</span><button id="nextBtn" class="next-btn">متابعة <span>←</span></button></div>
+    </section>
+    <footer class="footer-note">تجربة قصصية تفاعلية · قراراتك تترك أثرًا</footer>
+  </main>
+  <script src="story.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
