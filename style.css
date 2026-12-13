@@ -76,3 +76,30 @@
 @media(max-width:560px){.ending-card{padding:26px 19px}.ending-symbol{margin:14px 0 8px}.ending-credit{margin:22px 0 18px}}
 
 .locked-choice{opacity:.48;cursor:not-allowed!important;border-style:dashed!important}.ending-hint{margin:10px 4px 0;color:#d4c19f;font-size:11px;line-height:1.8;text-align:center}
+
+/* Phone message presentation */
+.phone-overlay{position:absolute;z-index:12;top:calc(env(safe-area-inset-top) + 185px);right:clamp(12px,4vw,44px);width:min(290px,calc(100vw - 28px));pointer-events:none;opacity:0;transform:translateY(-18px) scale(.97);transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.phone-overlay.hidden{display:none}.phone-overlay.show{opacity:1;transform:translateY(0) scale(1)}
+.phone-shell{position:relative;min-height:160px;padding:18px 14px 22px;border:1px solid #b8c1ca55;border-radius:24px;background:linear-gradient(155deg,#18232ef5,#0a1019f5);box-shadow:0 18px 55px #0009;backdrop-filter:blur(18px);direction:rtl}
+.phone-speaker{position:absolute;top:8px;left:calc(50% - 23px);width:46px;height:4px;border-radius:9px;background:#ffffff55}
+.phone-header{display:flex;justify-content:space-between;align-items:center;margin-top:5px;padding-bottom:10px;border-bottom:1px solid #ffffff18}
+.phone-header small{display:block;color:#b7c0c9;font-size:9px}.phone-header strong{display:block;color:#f4dfbd;font-size:14px}
+.phone-header button{pointer-events:auto;width:28px;height:28px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0b;color:#fff;font-size:20px;line-height:1}
+.phone-message-meta{margin:10px 0 6px;color:#9ca8b4;font-size:9px}
+.phone-bubble{padding:11px 13px;border-radius:13px 13px 3px 13px;background:#d9c39e;color:#17191c;font-size:13px;line-height:1.8;box-shadow:0 5px 18px #0003;white-space:pre-line}
+.phone-typing{margin-top:8px;color:#aeb9c4;font-size:9px;opacity:.8}.phone-typing span{display:inline-block;letter-spacing:2px;animation:typingPulse 1s infinite}
+.phone-home{width:38px;height:3px;border-radius:9px;background:#ffffff55;margin:13px auto 0}
+@keyframes typingPulse{0%,100%{opacity:.25}50%{opacity:1}}
+.pause-screen{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:20px;background:#05090edb;backdrop-filter:blur(9px)}
+.pause-screen.hidden{display:none}
+.pause-card{width:min(390px,100%);padding:32px 25px;text-align:center;border:1px solid #d8b78355;background:linear-gradient(150deg,#17212d,#090f17);box-shadow:0 20px 70px #0009}
+.pause-kicker{color:#d9bd90;font-size:10px;letter-spacing:3px}.pause-card h2{margin:12px 0 6px;font-size:28px;color:#f4eee5}.pause-card p{margin:0 0 22px;color:#aeb8c2;font-size:12px}
+.pause-card button{display:block;width:100%;padding:12px;margin-top:9px;border-radius:4px;font:inherit;font-size:13px}
+.pause-secondary{background:#ffffff09;color:#eee;border:1px solid #ffffff35}
+.run-btn{position:absolute;right:24px;bottom:calc(env(safe-area-inset-bottom) + 122px);width:58px;height:42px;border-radius:24px;border:1px solid #ffffff55;background:#111b28cc;color:#f2dfbd;font-size:11px;pointer-events:auto;box-shadow:0 4px 16px #0007}
+.run-btn.active{background:#d8b783;color:#16130e;border-color:#f0d4a5}
+@media(max-width:560px){.phone-overlay{top:calc(env(safe-area-inset-top) + 178px);right:12px;width:min(260px,calc(100vw - 24px))}.phone-shell{padding:16px 12px 18px;min-height:145px}.phone-bubble{font-size:12px}.run-btn{right:18px;bottom:calc(env(safe-area-inset-bottom) + 112px);width:54px;height:39px}}
+
+.phone-messages{display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:auto;padding:2px 1px;scrollbar-width:thin}
+.phone-bubble{align-self:flex-start;max-width:94%}
+.phone-bubble.outgoing{align-self:flex-end;border-radius:13px 13px 13px 3px;background:#dfe7ed;color:#18212a}

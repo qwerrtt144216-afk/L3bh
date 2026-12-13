@@ -86,6 +86,41 @@ function createMemoriesSquare(){
  groundPlane(9,3.4,9.5,-16,0xb0aa9d,.09);
 }
 createMemoriesSquare();
+// Fhed's starting bedroom: open-roof interior so the third-person camera stays inside.
+groundPlane(14,17,0,7.5,0x62564a,.085);
+groundPlane(8.2,7,0,6.6,0x827768,.105);
+const roomWall=mat(0xc9b99e),roomTrim=mat(0x735f49),roomWood=mat(0x604735),roomDark=mat(0x20262c,.5,.15);
+box(14,3.2,.3,roomWall,0,1.6,16);
+box(.3,3.2,17,roomWall,-7,1.6,7.5);box(.3,3.2,17,roomWall,7,1.6,7.5);
+box(5.7,3.2,.3,roomWall,-4.15,1.6,-1);box(5.7,3.2,.3,roomWall,4.15,1.6,-1);
+box(2.6,.42,.3,roomWall,0,3.0,-1);
+for(const side of [-1,1]){box(.14,3.2,.16,roomTrim,side*1.36,1.6,-.82);box(.14,3.2,.16,roomTrim,side*1.36,1.6,-.82)}
+box(2.4,.13,.18,roomTrim,0,2.95,-.82);
+// Bed, bedside table and a lived-in desk.
+box(2.75,.36,4.1,roomWood,-3.7,.38,10.2);box(2.55,.2,3.65,mat(0x9a9a91),-3.7,.66,10.15);
+box(2.45,.25,1.05,mat(0xddd4c4),-3.7,.83,8.72);
+box(.72,.82,.68,roomWood,-5.55,.42,11.2);box(.8,.08,.74,roomTrim,-5.55,.87,11.2);
+box(3.35,.14,1.2,roomWood,3.35,.93,12.25);
+for(const x of [2.05,4.65])for(const z of [11.85,12.65])box(.13,.9,.13,roomTrim,x,.46,z);
+box(1.55,1.05,.12,roomDark,3.35,1.58,12.62);box(1.39,.86,.035,mat(0x426579,.28,.18),3.35,1.6,12.54);
+box(.9,.48,.62,roomDark,5.35,.28,12.2);
+box(.85,.14,.72,roomWood,3.35,.6,10.6);box(.12,.6,.12,roomTrim,3.35,.32,10.6);
+box(.58,.12,.55,roomWood,3.35,.76,10.6);
+for(const x of [2.2,4.5])box(.13,.95,.13,roomTrim,x,.46,10.6);
+box(.8,.12,.75,mat(0x302f30),3.35,.54,10.6);
+box(1.2,.12,.55,mat(0x3b3530),3.35,1.03,11.55);
+box(.22,.03,.22,mat(0xb28a54),2.05,1.1,12.15);
+const roomWindow=box(2.5,1.25,.12,mats.glass,-6.78,2.05,6.5);roomWindow.rotation.y=Math.PI/2;
+box(.12,1.45,.16,roomTrim,-6.7,2.05,6.5);box(.12,1.45,.16,roomTrim,-6.7,2.05,6.5);
+box(2.5,.08,.18,roomTrim,-6.68,2.72,6.5);box(2.5,.08,.18,roomTrim,-6.68,1.38,6.5);
+box(.18,2.0,.18,roomTrim,0,2.0,15.72);
+solidAreas.push(
+ {minX:-7.35,maxX:-6.65,minZ:-1.4,maxZ:16.5},
+ {minX:6.65,maxX:7.35,minZ:-1.4,maxZ:16.5},
+ {minX:-7.2,maxX:7.2,minZ:15.85,maxZ:16.55},
+ {minX:-7.2,maxX:-1.35,minZ:-1.4,maxZ:-.55},
+ {minX:1.35,maxX:7.2,minZ:-1.4,maxZ:-.55}
+);
 // A small neighborhood garden with a clear paved route and seating.
 groundPlane(9,8,-12,-18,0x748362,.065);groundPlane(7.2,6.2,-12,-18,0x9a9a8e,.078);
 benchAt(-12,-17.5,Math.PI/2);tree(-16.3,-20.8);tree(-8,-20.8);lamp(-8,-14.4);
@@ -246,20 +281,21 @@ function human(name,skin,hair,shirt,pants,style='messy',outfit='tee',extras={}){
  g.scale.set(.94,profile.height*.94,.94);
  return g;
 }
-const player=human('فهد',0xc18a70,0x171416,0x17191d,0x26282b,'messy','hoodie');player.position.set(0,0,5);scene.add(player);
+const player=human('فهد',0xc18a70,0x171416,0x17191d,0x26282b,'messy','hoodie');player.position.set(0,0,5);scene.add(player);const phoneDevice=box(.18,.29,.035,mat(0x10151b,.35,.25),.27,1.03,.34,player);phoneDevice.visible=false;const phoneGlass=box(.15,.245,.009,mat(0x9db9c8,.2,.2),.27,1.03,.363,player);phoneGlass.visible=false;
 const npc1=human('خالد',0xc18a71,0x171416,0xe8e3d8,0xb7a27f,'curly','tee',{backpack:true});npc1.position.set(5,0,-22);scene.add(npc1);
 const npc2=human('سارة',0xe1ac91,0x241916,0x1d1d20,0x2d2d32,'long','sweater');npc2.position.set(-6,0,-28);scene.add(npc2);
 const npc3=human('رائد',0xbd896f,0x181518,0x17283b,0x292d34,'swept','jacket');npc3.position.set(-20,0,-42);scene.add(npc3);
 const npc4=human('نادر',0xb98a70,0x171416,0x343437,0x1b1d20,'messy','tee',{headphones:true});npc4.position.set(.8,0,-78);scene.add(npc4);
 const castNpcs=[npc1,npc2,npc3,npc4];
-function car(){const g=new THREE.Group();g.position.set(5,0,3);scene.add(g);box(2.5,.72,4.5,mat(0x343c45,.45,.25),0,.72,0,g);box(2.05,.78,2.15,mats.glass,0,1.37,-.25,g);for(const x of [-1.25,1.25])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}return g}car();
+function car(){const g=new THREE.Group();g.position.set(17,0,3);scene.add(g);box(2.5,.72,4.5,mat(0x343c45,.45,.25),0,.72,0,g);box(2.05,.78,2.15,mats.glass,0,1.37,-.25,g);for(const x of [-1.25,1.25])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}return g}car();
 function marker(x,z,color=0xe4bc7e){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,8,32),mat(color,.45,.2));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.3,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35}));beam.position.y=.75;g.add(beam);return g}
 const letterProp=new THREE.Group();letterProp.position.set(-10.4,.16,-4.35);letterProp.rotation.x=-.12;scene.add(letterProp);const paper=new THREE.Mesh(new THREE.BoxGeometry(.48,.025,.34),mat(0xe6dcc4));paper.castShadow=true;letterProp.add(paper);const ink=new THREE.Mesh(new THREE.BoxGeometry(.22,.006,.012),mat(0x423a32));ink.position.set(0,.017,0);letterProp.add(ink);
-const zones=[{id:'car',x:5,z:3,m:marker(5,3)},{id:'phone',x:5,z:3,m:marker(5,3)},{id:'memory',x:15,z:-16,m:marker(15,-16)},{id:'bench',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'bench2',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'door',x:-12,z:-4.35,m:marker(-12,-4.35)},{id:'gather',x:5,z:-22,m:marker(5,-22)},{id:'memories',x:15,z:-16,m:marker(15,-16)},{id:'alley',x:-20,z:-34,m:marker(-20,-34)},{id:'confront',x:-20,z:-42,m:marker(-20,-42)},{id:'khalid',x:5,z:-22,m:marker(5,-22)},{id:'letter',x:-10.4,z:-4.35,m:marker(-10.4,-4.35)},{id:'road',x:0,z:-55,m:marker(0,-55)},{id:'inside',x:0,z:-78,m:marker(0,-78)},{id:'around',x:3,z:-70,m:marker(3,-70)}];
-let chapterIndex=0,step=0,dialogOpen=false,branch={},near=null,lookYaw=0,lookPitch=.16,moveX=0,moveY=0,keys={},velocity=new THREE.Vector3(),last=performance.now(),touchLook=null,joyPointer=null,progress=load();
-function load(){try{return JSON.parse(localStorage.getItem('akhir3dSave')||'null')||{chapter:0,branch:{}}}catch(e){return {chapter:0,branch:{}}}}
-chapterIndex=progress.version===3?Math.min(progress.chapter||0,chapters.length-1):0;branch=progress.version===3&&progress.decisions&&typeof progress.decisions==='object'?progress.decisions:{};
-function save(){try{localStorage.setItem('akhir3dSave',JSON.stringify({version:3,chapter:chapterIndex,decisions:branch}))}catch(e){}}
+const zones=[{id:'room',x:3.35,z:10.6,m:marker(3.35,10.6)},{id:'car',x:5,z:3,m:marker(5,3)},{id:'phone',x:5,z:3,m:marker(5,3)},{id:'memory',x:15,z:-16,m:marker(15,-16)},{id:'bench',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'bench2',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'door',x:-12,z:-4.35,m:marker(-12,-4.35)},{id:'gather',x:5,z:-22,m:marker(5,-22)},{id:'memories',x:15,z:-16,m:marker(15,-16)},{id:'alley',x:-20,z:-34,m:marker(-20,-34)},{id:'confront',x:-20,z:-42,m:marker(-20,-42)},{id:'khalid',x:5,z:-22,m:marker(5,-22)},{id:'letter',x:-10.4,z:-4.35,m:marker(-10.4,-4.35)},{id:'road',x:0,z:-55,m:marker(0,-55)},{id:'inside',x:0,z:-78,m:marker(0,-78)},{id:'around',x:3,z:-70,m:marker(3,-70)}];
+let chapterIndex=0,step=0,dialogOpen=false,gamePaused=false,sprinting=false,lastPersist=0,branch={},near=null,lookYaw=0,lookPitch=.16,moveX=0,moveY=0,keys={},velocity=new THREE.Vector3(),last=performance.now(),touchLook=null,joyPointer=null,progress=load();
+function load(){try{return JSON.parse(localStorage.getItem('akhir3dSave')||'null')||{version:4,chapter:0,decisions:{},relationships:{khalid:50,raed:50,sarah:50,mystery:0},evidence:[],messages:[]}}catch(e){return {version:4,chapter:0,decisions:{},relationships:{khalid:50,raed:50,sarah:50,mystery:0},evidence:[],messages:[]}}}
+chapterIndex=progress.version===4?Math.min(progress.chapter||0,chapters.length-1):0;branch=progress.version===4&&progress.decisions&&typeof progress.decisions==='object'?progress.decisions:{};
+if(progress.version===4&&progress.position)player.position.set(Number(progress.position.x)||0,Number(progress.position.y)||0,Number(progress.position.z)||5);
+function save(){try{const payload={version:4,chapter:chapterIndex,decisions:branch,position:{x:player.position.x,y:player.position.y,z:player.position.z},relationships:progress.relationships||{khalid:50,raed:50,sarah:50,mystery:0},evidence:progress.evidence||[],messages:progress.messages||[],ending:progress.ending||null};localStorage.setItem('akhir3dSave',JSON.stringify(payload));progress=payload}catch(e){}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
 function activeZone(){
  const c=chapters[chapterIndex];
@@ -276,7 +312,7 @@ function blockedAt(x,z){
  if(x < -40 || x > 40 || z < -100 || z > 25)return true;
  return solidAreas.some(a=>x>a.minX-.55&&x<a.maxX+.55&&z>a.minZ-.55&&z<a.maxZ+.55);
 }function setObjective(){const c=chapters[chapterIndex];$('chapter').textContent=c.name;$('clock').textContent=c.time;$('objective').textContent=c.objective||'انتهى الفصل';const target=activeZone();zones.forEach(z=>z.m.visible=!!target&&z===target);updateGuide()}
-function updateGuide(){const target=activeZone(),wrap=$('guideArrow');if(!target||dialogOpen){wrap.classList.add('hidden');return}const dx=target.x-player.position.x,dz=target.z-player.position.z,distance=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)+lookYaw;$('guideArrowIcon').style.transform=`rotate(${angle*180/Math.PI}deg)`;$('guideDistance').textContent=distance<3.4?'وصلت للموقع':`يبعد ${Math.round(distance)} م`;wrap.classList.remove('hidden')}
+function updateGuide(){const target=activeZone(),wrap=$('guideArrow');if(!target||dialogOpen||gamePaused){wrap.classList.add('hidden');return}const dx=target.x-player.position.x,dz=target.z-player.position.z,distance=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)+lookYaw;$('guideArrowIcon').style.transform=`rotate(${angle*180/Math.PI}deg)`;$('guideDistance').textContent=distance<3.4?'وصلت للموقع':`يبعد ${Math.round(distance)} م`;wrap.classList.remove('hidden')}
 const finalEndingLines={
  badDoor:[["الراوي","فتح فهد الباب. لم يجد إجابة، بل شارعًا من ذاكرته في وضح النهار. في نهايته وقف شخص يشبهه، لكنه كان يبتسم."],["الشخص","تأخرت… بقي واحد بس."],["الراوي","اقترب فهد، فانطفأت الأنوار. وعندما عاد الضوء، اختفى الطريق وبقي الباب مفتوحًا خلفه. لم يعرف إن كان خرج فعلًا، أم أنه ما زال عالقًا في ذاكرته."]],
  badNader:[["فهد","خذ المفتاح… بس قل لي وش تبي."],["نادر","أخيرًا اخترت تسمعني."],["الراوي","أخذ نادر المفتاح، وانعكس وجه فهد في المرآة مبتسمًا بينما كان فهد نفسه خائفًا. أدرك أنه سلّم قراره لشخص لا يعرفه."],["الراوي","انتهت الليلة، لكن السؤال بقي معه: هل كان نادر يحاول إنقاذه، أم كان يقوده إلى مكان لا عودة منه؟"]],
@@ -329,7 +365,7 @@ function restoreCinematic(){
  cutscene.actors.forEach(a=>{a.userData.speaking=false;a.userData.expression='neutral';});
  cutscene.active=false;cutscene.snapshot=[];cutscene.actors=[];
  $('cinemaCue').classList.add('hidden');
- zones.forEach(z=>z.m.visible=!!activeZone()&&activeZone()===z);
+ phoneDevice.visible=false;phoneGlass.visible=false;zones.forEach(z=>z.m.visible=!!activeZone()&&activeZone()===z);
 }
 function applyActorLine(item){
  const [name,text]=item;
@@ -370,7 +406,7 @@ function animateCinematic(now,dt){
   actor.userData.torso.rotation.z=THREE.MathUtils.damp(actor.userData.torso.rotation.z,talking?(mood==='angry'?.045:mood==='sad'?.035:Math.sin(phase)*.025):0,5,dt);
   actor.userData.limbs.forEach((l,i)=>{
    let armX=0,armZ=0;
-   if(talking){armX=Math.sin(phase*1.7+i)*.12;if(mood==='angry'&&i===0){armX=-.42;armZ=.12}if(mood==='happy'){armX=-.18;armZ=i===0?-.08:.08}if(mood==='sad'){armX=.15;armZ=i===0?-.06:.06}if(mood==='fear'&&i===0){armX=-.28;armZ=.10}}
+   if(talking){armX=Math.sin(phase*1.7+i)*.12;if(mood==='angry'&&i===0){armX=-.42;armZ=.12}if(mood==='happy'){armX=-.18;armZ=i===0?-.08:.08}if(mood==='sad'){armX=.15;armZ=i===0?-.06:.06}if(mood==='fear'&&i===0){armX=-.28;armZ=.10}}if(actor===player&&phoneDevice.visible&&i===1){armX=-.68;armZ=-.13}
    l.arm.rotation.x=THREE.MathUtils.damp(l.arm.rotation.x,armX,6,dt);
    l.arm.rotation.z=THREE.MathUtils.damp(l.arm.rotation.z,armZ,6,dt);
    l.forearm.rotation.x=THREE.MathUtils.damp(l.forearm.rotation.x,talking?-.12:0,6,dt);
@@ -385,7 +421,10 @@ function showLine(){
  const item=currentLines[lineIndex];$('speaker').textContent=item[0];$('line').textContent=item[1];
  $('sceneCount').textContent='مشهد '+String(lineIndex+1).padStart(2,'0');
  $('choiceList').innerHTML='';$('continueBtn').classList.remove('hidden');
- applyActorLine(item);
+ const isMessage=String(item[0]).startsWith('رسالة | ');const sender=isMessage?String(item[0]).slice(8):'';const phone=$('phoneOverlay');
+ if(isMessage){$('phoneSender').textContent=sender;const stack=$('phoneMessages');if(!currentLines[lineIndex-1]||!String(currentLines[lineIndex-1][0]).startsWith('رسالة | '))stack.innerHTML='';const bubble=document.createElement('div');bubble.className='phone-bubble'+(sender==='فهد'?' outgoing':'');bubble.textContent=item[1];stack.appendChild(bubble);stack.scrollTop=stack.scrollHeight;$('phoneTyping').classList.remove('hidden');phone.classList.remove('hidden');phoneDevice.visible=true;phoneGlass.visible=true;requestAnimationFrame(()=>phone.classList.add('show'));setTimeout(()=>$('phoneTyping').classList.add('hidden'),520);const key=chapterIndex+':'+lineIndex;progress.messages=progress.messages||[];if(!progress.messages.some(m=>m.key===key))progress.messages.push({key,sender,text:item[1],chapter:chapterIndex});save();}
+ else{phone.classList.remove('show');phoneDevice.visible=false;phoneGlass.visible=false;setTimeout(()=>phone.classList.add('hidden'),220)}
+ applyActorLine(item);if(isMessage)$('cinemaCue').textContent='فهد يقرأ رسالة من '+sender;
 }
 function startScene(){
  const c=chapters[chapterIndex];dialogOpen=true;$('dialogue').classList.remove('hidden');
@@ -397,31 +436,32 @@ function startScene(){
 }
 function finishScene(){
  const c=chapters[chapterIndex];$('continueBtn').classList.add('hidden');$('choiceList').innerHTML='';
+ if(c.evidence&&Array.isArray(c.evidence)){progress.evidence=progress.evidence||[];c.evidence.forEach(item=>{if(!progress.evidence.includes(item))progress.evidence.push(item)});save();}
  if(chapterIndex===0&&!openingDone){openingDone=true;closeDialogue();startScene();return;}
  if(chapterIndex===19){
-  const happyUnlocked=branch["8"]==="keepDistance"&&branch["9"]==="tellKhalid"&&branch["10"]==="truth"&&branch["12"]==="askwhy";
+  const happyUnlocked=branch["4"]==="share"&&branch["7"]==="open"&&branch["8"]==="direct"&&branch["17"]==="warm"&&branch["18"]==="listen";
   const options=[
    {id:"badDoor",text:"يفتح الباب ويدخل خلف الصوت"},
    {id:"badNader",text:"يسلّم المفتاح لنادر ويصدّقه"},
    {id:"badAlone",text:"يرفض الجميع ويرحل وحده"},
    {id:"happy",text:happyUnlocked?"يتصل بخالد ويقول له الحقيقة":"النهاية السعيدة · مقفلة",locked:!happyUnlocked}
   ];
-  options.forEach(option=>{const b=document.createElement('button');b.className='choice'+(option.locked?' locked-choice':'');b.textContent=option.text;if(option.locked){b.disabled=true;b.title='تحتاج قرارات مبنية على الصراحة والثقة في الفصول السابقة.'}else b.onclick=()=>{branch["19"]=option.id;chapterIndex=20;save();closeDialogue();setObjective();startScene()};$('choiceList').appendChild(b)});
-  const hint=document.createElement('p');hint.className='ending-hint';hint.textContent=happyUnlocked?'وصلت للنهاية السعيدة لأن اختياراتك حافظت على الصراحة والثقة.':'النهاية السعيدة تُفتح إذا اخترت الصراحة مع خالد، وابتعدت عن تدخل رائد، وواجهت الحقيقة مباشرة.';$('choiceList').appendChild(hint);
+  options.forEach(option=>{const b=document.createElement('button');b.className='choice'+(option.locked?' locked-choice':'');b.textContent=option.text;if(option.locked){b.disabled=true;b.title='تحتاج قرارات مبنية على الصراحة والثقة في الفصول السابقة.'}else b.onclick=()=>{branch["19"]=option.id;progress.ending=option.id;chapterIndex=20;save();closeDialogue();setObjective();startScene()};$('choiceList').appendChild(b)});
+  const hint=document.createElement('p');hint.className='ending-hint';hint.textContent=happyUnlocked?'النهاية السعيدة متاحة: صارحت خالد، ورددت على سارة، وواجهت رائدًا، واخترت الاستماع.':'تُفتح النهاية السعيدة بالمصارحة مع خالد، والرد على سارة، ومواجهة رائد، والرد على خالد بصدق، ثم الاستماع إليه.';$('choiceList').appendChild(hint);
  }else if(c.ending){
   closeDialogue();
   const id=branch["19"]||"badDoor";
   const data={
-   happy:{type:"نهاية سعيدة",title:"بقي الود",text:"بعد كل ما حدث، اختار فهد وخالد أن يسمعا بعضهما بدل أن يتركا الآخرين يقررون مصير صداقتهما. لم تعد الأيام كما كانت، لكنهما أعطيا الصداقة فرصة جديدة، وهذه المرة بصدق ووضوح.",symbol:"✦"},
-   badDoor:{type:"نهاية سيئة · الطريق المجهول",title:"ما وراء الباب",text:"دخل فهد خلف الصوت، وانتهى به الأمر أمام ذكرى لا يعرف إن كانت حقيقة أم فخًا. بقي السؤال مفتوحًا، ولم يجد الشخص الذي كان يبحث عنه.",symbol:"◇"},
-   badNader:{type:"نهاية سيئة · الثقة الخاطئة",title:"المفتاح الأسود",text:"سلّم فهد المفتاح لنادر، فخسر آخر شيء كان يملكه: حقه في اختيار الحقيقة بنفسه. اختفى نادر، وبقيت المرآة وحدها.",symbol:"◈"},
-   badAlone:{type:"نهاية سيئة · العزلة",title:"بقي وحده",text:"اختار فهد أن يبتعد عن الجميع. انتهى الخطر، لكن الصمت الذي هرب إليه صار أثقل من كل الأسئلة التي خاف أن يطرحها.",symbol:"○"}
+   happy:{type:"نهاية سعيدة",title:"فرصة أخيرة",text:"اختار فهد وخالد أن يسمعا بعضهما بدل أن يتركا الآخرين يقررون مصير صداقتهما. لم تعد الأيام كما كانت، لكنهما اعتذرا وفتحا بابًا لبداية جديدة تقوم على الصراحة والاحترام.",symbol:"✦"},
+   badDoor:{type:"نهاية سيئة · الطريق المجهول",title:"لا عودة",text:"تبع فهد الصوت خلف الباب، فضاعت منه فرصة الحديث مع خالد. بقي أسير ذكرى لا يعرف إن كانت حقيقة أم فخًا، وانتهت الحكاية قبل أن يجد طريق الرجوع.",symbol:"◇"},
+   badNader:{type:"نهاية سيئة · الثقة الخاطئة",title:"الحقيقة المتأخرة",text:"سلّم فهد المفتاح لنادر، فخسر حقه في اختيار الحقيقة بنفسه. عرف متأخرًا أن الألغاز لم تكن بديلًا عن مصارحة من يهمه أمرهم. اختفى نادر وبقيت المرآة وحدها.",symbol:"◈"},
+   badAlone:{type:"نهاية سيئة · العزلة",title:"آخر من بقي",text:"رفض فهد الجميع وأغلق هاتفه. عاد إلى البيت وحده، ولم يعد هناك من ينتظر رسالته أو يشاركه جلسة اللعب. انتهى الخطر، لكن الصمت صار أثقل من كل الأسئلة.",symbol:"○"}
   }[id]||null;
-  if(data){$('endingType').textContent=data.type;$('endingTitle').textContent=data.title;$('endingText').textContent=data.text;$('endingSymbol').textContent=data.symbol;$('endingScreen').classList.remove('hidden');}
+  if(data){progress.ending=id;save();$('endingType').textContent=data.type;$('endingTitle').textContent=data.title;$('endingText').textContent=data.text;$('endingSymbol').textContent=data.symbol;$('endingScreen').classList.remove('hidden');}
   return;
  }else if(c.choices&&c.choices.length){
   c.choices.forEach(choice=>{const b=document.createElement('button');b.className='choice';b.textContent=choice.text;
-   b.onclick=()=>{branch[String(chapterIndex)]=choice.next;chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('قرارك غيّر مسار الحكاية');if(chapters[chapterIndex].ending)startScene()};
+   b.onclick=()=>{branch[String(chapterIndex)]=choice.next;if(choice.effect){progress.relationships=progress.relationships||{khalid:50,raed:50,sarah:50,mystery:0};Object.entries(choice.effect).forEach(([key,value])=>{progress.relationships[key]=Math.max(0,Math.min(100,(progress.relationships[key]??50)+value))})}chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('قرارك غيّر مسار الحكاية');if(chapters[chapterIndex].ending)startScene()};
    $('choiceList').appendChild(b);
   });
  }else{
@@ -430,12 +470,17 @@ function finishScene(){
   $('choiceList').appendChild(b);
  }
 }
-function closeDialogue(){$('dialogue').classList.add('hidden');dialogOpen=false;restoreCinematic()}
+function closeDialogue(){$('dialogue').classList.add('hidden');dialogOpen=false;$('phoneOverlay').classList.remove('show');setTimeout(()=>$('phoneOverlay').classList.add('hidden'),220);restoreCinematic()}
 $('continueBtn').onclick=()=>{if(lineIndex<currentLines.length-1){lineIndex++;showLine()}else finishScene()};
-function interact(){if(dialogOpen)return;const target=activeZone();if(!target||!near||near!==target){toast('اتبع العلامة الذهبية واقترب منها أولًا');return}startScene()}
+function interact(){if(dialogOpen||gamePaused)return;const target=activeZone();if(!target||!near||near!==target){toast('اتبع العلامة الذهبية واقترب منها أولًا');return}startScene()}
 $('actionBtn').onclick=interact;
-$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};openingDone=false;save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('تمت إعادة البداية')}};
-$('endingRestart').onclick=()=>{chapterIndex=0;branch={};openingDone=false;save();$('endingScreen').classList.add('hidden');player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
+$('phoneClose').onclick=()=>{$('phoneOverlay').classList.remove('show');setTimeout(()=>$('phoneOverlay').classList.add('hidden'),220)};
+$('pauseBtn').onclick=()=>{gamePaused=true;$('pauseScreen').classList.remove('hidden');$('guideArrow').classList.add('hidden');$('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden')};
+$('resumeBtn').onclick=()=>{gamePaused=false;$('pauseScreen').classList.add('hidden');updateGuide()};
+$('pauseRestartBtn').onclick=()=>{$('pauseScreen').classList.add('hidden');gamePaused=false;$('restartBtn').click()};
+$('runBtn').onclick=()=>{sprinting=!sprinting;$('runBtn').classList.toggle('active',sprinting);$('runBtn').setAttribute('aria-pressed',String(sprinting));toast(sprinting?'الركض مفعّل':'تم إيقاف الركض')};
+$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};openingDone=false;progress={version:4,chapter:0,decisions:{},position:{x:0,y:0,z:5},relationships:{khalid:50,raed:50,sarah:50,mystery:0},evidence:[],messages:[],ending:null};player.position.set(0,0,5);save();closeDialogue();$('endingScreen').classList.add('hidden');setObjective();startScene();toast('تمت إعادة البداية')}};
+$('endingRestart').onclick=()=>{chapterIndex=0;branch={};openingDone=false;progress={version:4,chapter:0,decisions:{},position:{x:0,y:0,z:5},relationships:{khalid:50,raed:50,sarah:50,mystery:0},evidence:[],messages:[],ending:null};player.position.set(0,0,5);save();$('endingScreen').classList.add('hidden');setObjective();startScene();toast('بدأت حكاية جديدة')};
 $('soundBtn').onclick=()=>toggleAmbientSound();
 let ambientAudio=null,ambientEnabled=false;
 function toggleAmbientSound(){
@@ -450,7 +495,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWi
 const joy=$('joystick'),thumb=$('joyThumb');joy.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=35,len=Math.hypot(dx,dy),s=Math.min(1,max/(len||1));moveX=dx*s/max;moveY=dy*s/max;thumb.style.transform='translate('+dx*s+'px,'+dy*s+'px)'}function joyEnd(e){if(e.pointerId!==joyPointer)return;joyPointer=null;moveX=moveY=0;thumb.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 const look=document.querySelector('.look-hint');look.addEventListener('pointerdown',e=>{touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(!touchLook||touchLook.id!==e.pointerId)return;const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;lookYaw-=dx*.006;lookPitch=Math.max(-.15,Math.min(.55,lookPitch+dy*.004));touchLook.x=e.clientX;touchLook.y=e.clientY});look.addEventListener('pointerup',()=>touchLook=null);look.addEventListener('pointercancel',()=>touchLook=null);
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact()});addEventListener('keyup',e=>keys[e.code]=false);
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(!dialogOpen){let f=-moveY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const forward=new THREE.Vector3(-Math.sin(lookYaw),0,-Math.cos(lookYaw)),right=new THREE.Vector3(Math.cos(lookYaw),0,-Math.sin(lookYaw));const dir=forward.multiplyScalar(f).add(right.multiplyScalar(s));const moving=dir.lengthSq()>.001;const speed=4.15;const dx=dir.x*dt*speed,dz=dir.z*dt*speed;const nextX=player.position.x+dx,nextZ=player.position.z+dz;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(!dialogOpen&&!gamePaused){let f=-moveY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const forward=new THREE.Vector3(-Math.sin(lookYaw),0,-Math.cos(lookYaw)),right=new THREE.Vector3(Math.cos(lookYaw),0,-Math.sin(lookYaw));const dir=forward.multiplyScalar(f).add(right.multiplyScalar(s));const moving=dir.lengthSq()>.001;const speed=4.15*((sprinting||keys.ShiftLeft||keys.ShiftRight)?1.7:1);const dx=dir.x*dt*speed,dz=dir.z*dt*speed;const nextX=player.position.x+dx,nextZ=player.position.z+dz;
  if(!blockedAt(nextX,player.position.z))player.position.x=nextX;
  if(!blockedAt(player.position.x,nextZ))player.position.z=nextZ;
  if(moving){
@@ -465,17 +510,17 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  }}
 const behind=new THREE.Vector3(Math.sin(lookYaw)*7.8,3.85+lookPitch*2,Math.cos(lookYaw)*7.8);const target=player.position.clone().add(new THREE.Vector3(0,1.6,0));if(!cutscene.active){camera.position.lerp(target.clone().add(behind),Math.min(1,dt*6.5));camera.lookAt(target.clone().add(new THREE.Vector3(-Math.sin(lookYaw)*2,lookPitch*3,-Math.cos(lookYaw)*2)));}else{animateCinematic(now,dt)}
 const region=player.position.x>5&&player.position.x<26&&player.position.z< -7&&player.position.z> -26?'ساحة الذكريات':player.position.x< -15&&player.position.z< -26&&player.position.z> -51?'ممر الحي':player.position.z< -71&&player.position.x>-8&&player.position.x<8?'داخل المبنى القديم':player.position.z< -60?'المبنى القديم':player.position.z< -5?'الحي السكني':'الشارع الرئيسي';$('locationName').textContent=region;const zoneTarget=activeZone();near=null;const distanceToTarget=zoneTarget?Math.hypot(player.position.x-zoneTarget.x,player.position.z-zoneTarget.z):Infinity;if(distanceToTarget<3.4)near=zoneTarget;if(near&&!dialogOpen){$('prompt').classList.remove('hidden');$('actionBtn').classList.remove('hidden')}else{$('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden')}
-if(zoneTarget&&near===zoneTarget)$('prompt').textContent='اضغط تفاعل لبدء المشهد';else $('prompt').textContent='اتبع السهم الذهبي إلى الموقع التالي';updateGuide()
+if(zoneTarget&&near===zoneTarget)$('prompt').textContent='اضغط تفاعل لبدء المشهد';else $('prompt').textContent='اتبع السهم الذهبي إلى الموقع التالي';updateGuide();if(!dialogOpen&&!gamePaused&&now-lastPersist>2500){save();lastPersist=now}
 castNpcs.forEach((npc,i)=>{const phase=now*.0011+npc.userData.idlePhase;npc.position.y=Math.sin(phase)*.008;npc.rotation.y=Math.sin(phase*.55+i)*.035;npc.userData.torso.scale.y=1+Math.sin(phase*1.4)*.012;npc.userData.limbs.forEach((limb,j)=>{limb.arm.rotation.x=Math.sin(phase*.7+j)*.035;limb.leg.rotation.x=Math.sin(phase*.6+j)*.012})});if(!dialogOpen&&moveX===0&&moveY===0){player.userData.torso.scale.y=1+Math.sin(now*.002)*.008}else if(moveX!==0||moveY!==0){player.userData.torso.scale.y=1+Math.sin(now*.018)*.016}renderer.render(scene,camera)}
 setObjective();
 const titleScreen=$('titleScreen'),continueButton=$('continueStoryBtn');
-const hasSavedProgress=progress.version===3&&Number(progress.chapter)>0;
+const hasSavedProgress=progress.version===4&&Number(progress.chapter)>0;
 if(hasSavedProgress)continueButton.classList.remove('hidden');
 function enterGame(resume){
  titleScreen.classList.add('title-screen-leaving');
  setTimeout(()=>{titleScreen.remove();
-  if(resume&&hasSavedProgress){const resumeTarget=activeZone();if(resumeTarget)player.position.set(resumeTarget.x,0,resumeTarget.z+4.5);updateGuide();if(chapters[chapterIndex].ending)startScene();}
-  else{chapterIndex=0;branch={};openingDone=false;save();player.position.set(0,0,5);setObjective();startScene();}
+  if(resume&&hasSavedProgress){if(progress.position)player.position.set(progress.position.x||0,progress.position.y||0,progress.position.z??5);const resumeTarget=activeZone();if(!progress.position&&resumeTarget)player.position.set(resumeTarget.x,0,resumeTarget.z+4.5);updateGuide();if(chapters[chapterIndex].ending)startScene();}
+  else{chapterIndex=0;branch={};openingDone=false;gamePaused=false;progress={version:4,chapter:0,decisions:{},position:{x:0,y:0,z:5},relationships:{khalid:50,raed:50,sarah:50,mystery:0},evidence:[],messages:[],ending:null};player.position.set(0,0,5);save();setObjective();startScene();}
  },500);
 }
 $('startStoryBtn').onclick=()=>enterGame(false);
