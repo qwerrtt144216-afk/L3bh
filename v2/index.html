@@ -6,87 +6,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="titleScreen" aria-label="شاشة البداية"><div class="title-noise"></div><div class="title-content"><div class="title-symbol">N</div><p class="eyebrow">تجربة قصصية نفسية</p><h1>آخر من بقي</h1><p class="title-tagline">بعض الذكريات لا تموت… وبعض الأبواب لا يجب أن تُفتح.</p><button id="startGame" type="button">ابدأ الحكاية</button><div class="title-credit">قصة وإعداد: <b>SSH</b><a href="https://github.com/qwerrtt144216-afk" target="_blank" rel="noopener">حساب المطوّر على GitHub ↗</a></div></div><div class="title-warning">ينصح باستخدام سماعات الرأس</div></section>\n<div id="loading"><div class="mark">N</div><b>آخر من بقي</b><small>تهيئة المشهد الأول... إذا توقف التحميل ستظهر رسالة توضح السبب.</small></div>
-<main id="app">
- <div id="world"></div>
- <header><div><b>آخر من بقي</b><small>إعادة بناء — النسخة الثانية</small></div><div class="chapter" id="chapter">الفصل الأول · يوم عادي</div><button id="sound" aria-label="الصوت">♫</button></header>
- <div id="weather"></div><div id="objective">اجلس وابدأ جلسة البلايستيشن</div>
- <div id="remoteCall"><div class="avatar">خ</div><div><b>خالد · حائل</b><small>متصل عبر البلايستيشن الصوتي</small></div></div>
- <section id="subtitle" class="subtitle"><div class="speaker" id="speaker">الراوي</div><p id="line"></p><div class="actions"><button id="next">متابعة ←</button></div></section>
- <div id="hint">اسحب الشاشة لتحريك الكاميرا</div>
- <button id="interact" class="interact">تفاعل</button>
- <div id="fade"></div>
-</main>
-<script>
-(function(){
- const loading=document.getElementById('loading');
- const report=function(message){
-  if(!loading)return;
-  loading.style.opacity='1';
-  const small=loading.querySelector('small');
-  if(small)small.textContent=message;
- };
- window.addEventListener('error',function(e){
-  report('تعذر تشغيل اللعبة: '+(e.message||'فشل تحميل ملفات المشهد')+' — حدّث الصفحة أو جرّب متصفحًا آخر.');
- });
- window.addEventListener('unhandledrejection',function(e){
-  const reason=e.reason;
-  report('تعذر تحميل محرك اللعبة: '+(reason&&reason.message?reason.message:'تحقق من اتصال الإنترنت ثم أعد المحاولة.'));
- });
- window.addEventListener('load',function(){
-  setTimeout(function(){
-   if(loading && document.body.contains(loading) && !document.querySelector('#world canvas')){
-    report('لم يبدأ عرض المشهد. تأكد من الإنترنت وتفعيل JavaScript، ثم أعد تحميل الصفحة.');
-   }
-  },7000);
- });
-})();
-</script>
+<section id="titleScreen" aria-label="شاشة البداية"><div class="title-noise"></div><div class="title-content"><div class="title-symbol">N</div><p class="eyebrow">تجربة قصصية نفسية</p><h1>آخر من بقي</h1><p class="title-tagline">بعض الذكريات لا تموت… وبعض الأبواب لا يجب أن تُفتح.</p><button id="startGame" type="button">ابدأ الحكاية</button><div class="title-credit">قصة وإعداد: <b>SSH</b><a href="https://github.com/qwerrtt144216-afk" target="_blank" rel="noopener">حساب المطوّر على GitHub ↗</a></div></div><div class="title-warning">ينصح باستخدام سماعات الرأس</div></section>
+<div id="loading"><div class="mark">N</div><b>آخر من بقي</b><small>تهيئة المشهد الأول...</small></div>
+<main id="app"><div id="world"></div>
+<header><div><b>آخر من بقي</b><small>إعادة بناء — النسخة الثانية</small></div><div class="chapter" id="chapter">الفصل الأول · يوم عادي</div><button id="sound" aria-label="الصوت">♫</button></header>
+<div id="weather"></div><div id="objective">اجلس وابدأ جلسة البلايستيشن</div>
+<div id="remoteCall"><div class="avatar">خ</div><div><b>خالد · حائل</b><small>متصل عبر البلايستيشن الصوتي</small></div></div>
+<section id="subtitle" class="subtitle"><div class="speaker" id="speaker">الراوي</div><p id="line"></p><div class="actions"><button id="next">متابعة ←</button></div></section>
+<div id="hint">اسحب الشاشة لتحريك الكاميرا</div><button id="interact" class="interact">تفاعل</button><div id="fade"></div></main>
 <script src="story.js"></script>
-<script type="module" src="game.js?v=remote-chair-controls" onerror="(function(){var s=document.querySelector('#loading small');if(s)s.textContent='تعذر تحميل محرك الرسوم (Three.js). غالبًا الاتصال بمصدر المكتبة محجوب؛ جرّب شبكة أخرى.'})()"></script>
 <script>
-(function(){
- const loading=document.getElementById('loading');
- const small=loading&&loading.querySelector('small');
- window.setTimeout(function(){
-  if(loading && document.body.contains(loading) && !document.querySelector('#world canvas')){
-   if(small)small.textContent='تأخر تشغيل المشهد. غالبًا تعذر تحميل مكتبة الرسوم أو إنشاء WebGL. جرّب تحديث الصفحة أو شبكة إنترنت أخرى.';
-  }
- },12000);
+(()=>{const title=document.getElementById('titleScreen'),loading=document.getElementById('loading');const intro=[['فهد','أنا فهد. إذا كنت تسمعني الآن، فمعناه إنك دخلت حكايتي… بس لا تتوقع إني بعرف أشرح لك كل شيء من البداية. فيه أشياء حتى أنا للحين ما فهمتها.'],['الراوي','رفع فهد عينه وناظر مباشرة إلى الأمام، كأنه يشوفك أنت خلف الشاشة.'],['الراوي','كانت الظهيرة عادية في القصيم. ضوء الشمس يدخل من نافذة غرفة فهد، وصوت المكيف يملأ المكان.']];
+let fallback=false,i=0;document.getElementById('startGame').addEventListener('click',()=>{if(typeof window.startGame==='function'){window.startGame();return}fallback=true;title.classList.add('leaving');loading.style.display='none';document.body.classList.add('fallback-mode');document.getElementById('speaker').textContent=intro[0][0];document.getElementById('line').textContent=intro[0][1];setTimeout(()=>title.remove(),1200)});
+document.getElementById('next').addEventListener('click',()=>{if(!fallback)return;i=Math.min(i+1,intro.length-1);document.getElementById('speaker').textContent=intro[i][0];document.getElementById('line').textContent=intro[i][1]});
+window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT'&&String(e.target.src).includes('game.js')){loading.style.display='none';document.body.classList.add('fallback-mode')}});
 })();
 </script>
-
-<script>
-(function(){
- const title=document.getElementById('titleScreen');
- const start=document.getElementById('startGame');
- const loading=document.getElementById('loading');
- const speaker=document.getElementById('speaker');
- const line=document.getElementById('line');
- const next=document.getElementById('next');
- const app=document.getElementById('app');
- let fallbackMode=false,step=0;
- const opening=[
-  ['فهد','أنا فهد. إذا كنت تسمعني الآن، فمعناه إنك دخلت حكايتي… بس لا تتوقع إني بعرف أشرح لك كل شيء من البداية. فيه أشياء حتى أنا للحين ما فهمتها.'],
-  ['الراوي','رفع فهد عينه وناظر مباشرة إلى الأمام، كأنه يشوفك أنت خلف الشاشة. سكت لحظة، ثم رجع بنظره إلى الغرفة.'],
-  ['الراوي','كانت الظهيرة عادية في القصيم. ضوء الشمس يدخل من نافذة غرفة فهد، وصوت المكيف يملأ المكان.'],
-  ['الراوي','كان يظن أن أصعب ما في حياته هو خسارة شخص عزيز… لكنه لم يكن يعرف أن أحدًا بدأ يراقبه.']
- ];
- function start(){
-  if(typeof window.startGame==='function'){window.startGame();return;}
-  fallbackMode=true;step=0;document.body.classList.add('fallback-mode');
-  if(title)title.classList.add('leaving');if(loading)loading.style.display='none';
-  if(speaker)speaker.textContent=opening[0][0];if(line)line.textContent=opening[0][1];
-  if(next)next.textContent='متابعة ←';
-  setTimeout(()=>{if(title)title.remove()},1300);
- }
- if(start)start.addEventListener('click',start);
- if(next)next.addEventListener('click',function(){
-  if(!fallbackMode)return;
-  step=Math.min(step+1,opening.length-1);
-  if(speaker)speaker.textContent=opening[step][0];if(line)line.textContent=opening[step][1];
-  if(step===opening.length-1){next.textContent='إعادة المقدمة';step=-1;}
- });
- window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'&&String(e.target.src).includes('game.js')){if(loading){loading.style.display='none';}document.body.classList.add('fallback-mode');}} ,true);
-})();
-</script>\n</body></html>
+<script type="module" src="game.js?v=systems-split" onerror="document.querySelector('#loading small').textContent='تعذر تحميل محرك الرسوم. ستعمل المقدمة الاحتياطية عند الضغط على ابدأ.'"></script>
+</body></html>
