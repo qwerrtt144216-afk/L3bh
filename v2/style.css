@@ -27,3 +27,16 @@ body.fallback-mode #world{background:radial-gradient(ellipse at 50% 42%,#263238 
 body.fallback-mode #world:before{content:"";position:absolute;left:50%;top:18%;width:min(34vw,240px);height:min(54vw,390px);transform:translateX(-50%);border-radius:48% 48% 16% 16%;background:linear-gradient(#080b0d 0 20%,#15191a 22% 55%,#080a0b 56%);filter:drop-shadow(0 0 35px #000);opacity:.72}
 body.fallback-mode #world:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 12%,#000b 100%);pointer-events:none}
 body.fallback-mode #loading{display:none}
+
+/* إصلاح طبقات التفاعل وإضافة أجواء الرعب */
+#subtitle{bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:30;max-height:38vh;overflow-y:auto;pointer-events:auto}
+#subtitle .actions{position:relative;z-index:35;display:flex;flex-wrap:wrap;gap:8px}
+#subtitle .actions button{position:relative;z-index:36;min-height:44px;min-width:104px;touch-action:manipulation;pointer-events:auto}
+#interact{z-index:20;bottom:calc(env(safe-area-inset-bottom) + 205px);right:14px;min-width:58px;min-height:58px}
+#hint{bottom:calc(env(safe-area-inset-bottom) + 180px)}
+#world canvas{touch-action:pan-y}
+#weather.horror-vignette{background:radial-gradient(ellipse at center,transparent 15%,#0008 70%,#000 100%);box-shadow:inset 0 0 100px 28px #000;animation:vignettePulse 5s ease-in-out infinite alternate}
+#remoteCall.speaking{animation:voicePulse .65s ease-in-out infinite alternate}
+@keyframes vignettePulse{from{opacity:.65}to{opacity:1}}
+@keyframes voicePulse{from{filter:brightness(.85)}to{filter:brightness(1.45);box-shadow:0 0 18px #b18b58}}
+@media(max-width:560px){#interact{bottom:calc(env(safe-area-inset-bottom) + 205px)}#subtitle{max-height:42vh}#subtitle .actions button{min-height:46px}}
