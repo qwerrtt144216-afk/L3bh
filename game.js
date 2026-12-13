@@ -339,7 +339,7 @@ function stageCinematic(){
  const center=player.position.clone();
  const {back,right}=cameraBasis();
  player.position.copy(center.clone().addScaledVector(right,-1.55));player.position.y=0;
- player.rotation.y=Math.atan2(-back.x,-back.z);
+ player.rotation.y=participants.length?Math.atan2(right.x,right.z):Math.atan2(back.x,back.z);
  participants.forEach((actor,i)=>{
   const offsets=[[1.55,0],[.35,-1.35],[-.9,-1.25],[1.15,-2.25]][i]||[0,-2];
   actor.position.copy(center).addScaledVector(right,offsets[0]).addScaledVector(back,offsets[1]);actor.position.y=0;
