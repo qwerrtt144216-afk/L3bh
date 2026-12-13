@@ -277,7 +277,13 @@ function blockedAt(x,z){
  return solidAreas.some(a=>x>a.minX-.55&&x<a.maxX+.55&&z>a.minZ-.55&&z<a.maxZ+.55);
 }function setObjective(){const c=chapters[chapterIndex];$('chapter').textContent=c.name;$('clock').textContent=c.time;$('objective').textContent=c.objective||'انتهى الفصل';const target=activeZone();zones.forEach(z=>z.m.visible=!!target&&z===target);updateGuide()}
 function updateGuide(){const target=activeZone(),wrap=$('guideArrow');if(!target||dialogOpen){wrap.classList.add('hidden');return}const dx=target.x-player.position.x,dz=target.z-player.position.z,distance=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)+lookYaw;$('guideArrowIcon').style.transform=`rotate(${angle*180/Math.PI}deg)`;$('guideDistance').textContent=distance<3.4?'وصلت للموقع':`يبعد ${Math.round(distance)} م`;wrap.classList.remove('hidden')}
-function linesFor(c,index=chapterIndex){let arr=c.lines||[];if(c.branches){const previous=index>0?branch[String(index-1)]:null;arr=previous&&c.branches[previous]?c.branches[previous]:[]}if(c.extra)arr=arr.concat(c.extra);return arr}
+const finalEndingLines={
+ badDoor:[["الراوي","فتح فهد الباب. لم يجد إجابة، بل شارعًا من ذاكرته في وضح النهار. في نهايته وقف شخص يشبهه، لكنه كان يبتسم."],["الشخص","تأخرت… بقي واحد بس."],["الراوي","اقترب فهد، فانطفأت الأنوار. وعندما عاد الضوء، اختفى الطريق وبقي الباب مفتوحًا خلفه. لم يعرف إن كان خرج فعلًا، أم أنه ما زال عالقًا في ذاكرته."]],
+ badNader:[["فهد","خذ المفتاح… بس قل لي وش تبي."],["نادر","أخيرًا اخترت تسمعني."],["الراوي","أخذ نادر المفتاح، وانعكس وجه فهد في المرآة مبتسمًا بينما كان فهد نفسه خائفًا. أدرك أنه سلّم قراره لشخص لا يعرفه."],["الراوي","انتهت الليلة، لكن السؤال بقي معه: هل كان نادر يحاول إنقاذه، أم كان يقوده إلى مكان لا عودة منه؟"]],
+ badAlone:[["الراوي","ابتعد فهد عن الباب، وأغلق هاتفه. اختار ألا يسمع صوت خالد ولا صوت نادر."],["فهد","يكفي… تعبت من كل شيء."],["الراوي","عاد إلى البيت وحده. مرّت الأيام، لكن الرسالة الأخيرة بقيت في ذاكرته: كان يستطيع أن يتكلم، لكنه اختار الصمت مرة أخرى."]],
+ happy:[["الراوي","ابتعد فهد عن الباب، وأخرج جواله. هذه المرة لم يترك الخوف يختار عنه. اتصل بخالد، وانتظر حتى جاءه الرد."],["خالد","فهد؟"],["فهد","إيه أنا. أدري إن بيننا أشياء كثيرة ما انقالت. ما أبي أرجع كأن ما صار شيء، أبي نتكلم بصراحة ونسمع بعض."],["خالد","وأنا بعد غلطت يوم خليت كلام غيرنا يوقف بيننا. اشتقت لسوالفنا، بس ما كنت أعرف كيف أرجع."],["فهد","خلنا نبدأ من الصدق. لا أسرار يقررها أحد عني، ولا كلام نسمعه من الناس ونصدقه قبل ما نسأل بعض."],["خالد","اتفقنا. مو لازم نرجع مثل أول بيوم وليلة… المهم ما نترك بعض من غير ما نتكلم."],["الراوي","لم تختفِ السنوات الصعبة، ولم تعد الأيام كما كانت تمامًا. لكن فهد حصل على ما كان يتمناه: فرصة حقيقية للكلام، واعتذارًا متبادلًا، وبداية لا تقوم على التخمين. في تلك الظهيرة، لم يبقَ وحده."]]
+};
+function linesFor(c,index=chapterIndex){if(index===20&&c.ending)return finalEndingLines[branch["19"]]||finalEndingLines.badDoor;let arr=c.lines||[];if(c.branches){const previous=index>0?branch[String(index-1)]:null;arr=previous&&c.branches[previous]?c.branches[previous]:[]}if(c.extra)arr=arr.concat(c.extra);return arr}
 let openingDone=false;
 let currentLines=[],lineIndex=0,cutscene={active:false,actors:[],snapshot:[],cameraPosition:new THREE.Vector3(),lookAt:new THREE.Vector3(),speaker:null,mood:'neutral',start:0};
 const actorsByName={'فهد':player,'خالد':npc1,'سارة':npc2,'رائد':npc3,'نادر':npc4};
@@ -392,16 +398,32 @@ function startScene(){
 function finishScene(){
  const c=chapters[chapterIndex];$('continueBtn').classList.add('hidden');$('choiceList').innerHTML='';
  if(chapterIndex===0&&!openingDone){openingDone=true;closeDialogue();startScene();return;}
- if(c.choices&&c.choices.length){
+ if(chapterIndex===19){
+  const happyUnlocked=branch["8"]==="keepDistance"&&branch["9"]==="tellKhalid"&&branch["10"]==="truth"&&branch["12"]==="askwhy";
+  const options=[
+   {id:"badDoor",text:"يفتح الباب ويدخل خلف الصوت"},
+   {id:"badNader",text:"يسلّم المفتاح لنادر ويصدّقه"},
+   {id:"badAlone",text:"يرفض الجميع ويرحل وحده"},
+   {id:"happy",text:happyUnlocked?"يتصل بخالد ويقول له الحقيقة":"النهاية السعيدة · مقفلة",locked:!happyUnlocked}
+  ];
+  options.forEach(option=>{const b=document.createElement('button');b.className='choice'+(option.locked?' locked-choice':'');b.textContent=option.text;if(option.locked){b.disabled=true;b.title='تحتاج قرارات مبنية على الصراحة والثقة في الفصول السابقة.'}else b.onclick=()=>{branch["19"]=option.id;chapterIndex=20;save();closeDialogue();setObjective();startScene()};$('choiceList').appendChild(b)});
+  const hint=document.createElement('p');hint.className='ending-hint';hint.textContent=happyUnlocked?'وصلت للنهاية السعيدة لأن اختياراتك حافظت على الصراحة والثقة.':'النهاية السعيدة تُفتح إذا اخترت الصراحة مع خالد، وابتعدت عن تدخل رائد، وواجهت الحقيقة مباشرة.';$('choiceList').appendChild(hint);
+ }else if(c.ending){
+  closeDialogue();
+  const id=branch["19"]||"badDoor";
+  const data={
+   happy:{type:"نهاية سعيدة",title:"بقي الود",text:"بعد كل ما حدث، اختار فهد وخالد أن يسمعا بعضهما بدل أن يتركا الآخرين يقررون مصير صداقتهما. لم تعد الأيام كما كانت، لكنهما أعطيا الصداقة فرصة جديدة، وهذه المرة بصدق ووضوح.",symbol:"✦"},
+   badDoor:{type:"نهاية سيئة · الطريق المجهول",title:"ما وراء الباب",text:"دخل فهد خلف الصوت، وانتهى به الأمر أمام ذكرى لا يعرف إن كانت حقيقة أم فخًا. بقي السؤال مفتوحًا، ولم يجد الشخص الذي كان يبحث عنه.",symbol:"◇"},
+   badNader:{type:"نهاية سيئة · الثقة الخاطئة",title:"المفتاح الأسود",text:"سلّم فهد المفتاح لنادر، فخسر آخر شيء كان يملكه: حقه في اختيار الحقيقة بنفسه. اختفى نادر، وبقيت المرآة وحدها.",symbol:"◈"},
+   badAlone:{type:"نهاية سيئة · العزلة",title:"بقي وحده",text:"اختار فهد أن يبتعد عن الجميع. انتهى الخطر، لكن الصمت الذي هرب إليه صار أثقل من كل الأسئلة التي خاف أن يطرحها.",symbol:"○"}
+  }[id]||null;
+  if(data){$('endingType').textContent=data.type;$('endingTitle').textContent=data.title;$('endingText').textContent=data.text;$('endingSymbol').textContent=data.symbol;$('endingScreen').classList.remove('hidden');}
+  return;
+ }else if(c.choices&&c.choices.length){
   c.choices.forEach(choice=>{const b=document.createElement('button');b.className='choice';b.textContent=choice.text;
    b.onclick=()=>{branch[String(chapterIndex)]=choice.next;chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('قرارك غيّر مسار الحكاية');if(chapters[chapterIndex].ending)startScene()};
    $('choiceList').appendChild(b);
   });
- }else if(c.ending){
-  const b=document.createElement('button');b.className='choice';b.textContent='ابدأ من جديد';
-  b.onclick=()=>{chapterIndex=0;branch={};openingDone=false;save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
-  $('choiceList').appendChild(b);
-  const t=document.createElement('a');t.className='choice tiktok-choice';t.href='https://www.tiktok.com/@8.i_9?_r=1&_t=ZS-9CBupr4JoEI';t.target='_blank';t.rel='noopener noreferrer';t.textContent='تابعني على TikTok ↗';$('choiceList').appendChild(t);
  }else{
   const b=document.createElement('button');b.className='choice';b.textContent='متابعة إلى الفصل التالي';
   b.onclick=()=>{chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('تم حفظ تقدمك')};
@@ -413,6 +435,7 @@ $('continueBtn').onclick=()=>{if(lineIndex<currentLines.length-1){lineIndex++;sh
 function interact(){if(dialogOpen)return;const target=activeZone();if(!target||!near||near!==target){toast('اتبع العلامة الذهبية واقترب منها أولًا');return}startScene()}
 $('actionBtn').onclick=interact;
 $('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};openingDone=false;save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('تمت إعادة البداية')}};
+$('endingRestart').onclick=()=>{chapterIndex=0;branch={};openingDone=false;save();$('endingScreen').classList.add('hidden');player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
 $('soundBtn').onclick=()=>toggleAmbientSound();
 let ambientAudio=null,ambientEnabled=false;
 function toggleAmbientSound(){
