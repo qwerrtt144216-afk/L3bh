@@ -59,13 +59,22 @@ function makePerson(cfg){const root=new THREE.Group();const sk=skin(cfg.skin),hm
  // hair silhouette variation
  if(cfg.style==='swept'){ball(root,'swept-hair',[-.11,2.49,-.02],[.22,.11,.23],hm)}
  if(cfg.style==='long'){ball(root,'back-hair',[0,2.19,-.17],[.28,.36,.13],hm)}
+ if(cfg.style==='sarah'){
+  ball(root,'back-hair',[0,2.16,-.13],[.32,.42,.18],hm);
+  for(const s of [-1,1]){ball(root,'wavy-side-hair',[s*.245,2.22,.005],[.115,.34,.13],hm);ball(root,'hair-wave-tip',[s*.29,1.99,.025],[.10,.19,.12],hm);ball(root,'front-wave',[s*.13,2.48,.13],[.13,.12,.12],hm)}
+  ball(root,'parted-fringe-left',[-.105,2.48,.19],[.14,.09,.10],hm);ball(root,'parted-fringe-right',[.105,2.48,.19],[.14,.09,.10],hm);
+ }
+ if(cfg.backpack){
+  ball(root,'backpack',[0,1.48,-.235],[.34,.43,.16],cloth('#202b35'));
+  for(const s of [-1,1]){limb(root,[s*.28,1.78,.15],[s*.22,1.14,.19],.045,.045,cloth('#303d49'))}
+ }
  if(cfg.style==='hood'){ball(root,'hood',[0,2.28,-.04],[.36,.43,.3],shirt);ball(root,'hood-front',[0,2.34,.17],[.29,.3,.13],shirt)}
  if(cfg.jacket){ball(root,'jacket',[0,1.45,.025],[.36,.49,.215],cloth(cfg.jacket))}
  root.userData.cfg=cfg;return root}
 const people=[
  {id:'fahd',name:'فهد',role:'البطل · هادئ ويفكر كثيرًا',skin:'#b87954',hair:'#171412',shirt:'#657b83',pants:'#303943',style:'swept',fringe:'yes'},
  {id:'khaled',name:'خالد',role:'الصديق · اجتماعي ومرح',skin:'#a96948',hair:'#17110f',shirt:'#9b7958',pants:'#30343b',style:'short',fringe:'yes',eyes:'#241b17'},
- {id:'sarah',name:'سارة',role:'الشخصية الأساسية · ذكية وحنونة',skin:'#d59b79',hair:'#211611',shirt:'#8b6574',pants:'#292a35',style:'long',fringe:'yes'},
+ {id:'sarah',name:'سارة',role:'17 سنة · الشخصية الأساسية',skin:'#e0b49a',hair:'#8b8174',shirt:'#202c3b',pants:'#303744',style:'sarah',fringe:'none',eyes:'#789477',jacket:'#2696b9',backpack:true},
  {id:'raed',name:'رائد',role:'صاحب السر · كتوم ومراقب',skin:'#bd8969',hair:'#211d1a',shirt:'#424a55',pants:'#202630',style:'short',fringe:'none',jacket:'#252d38'},
  {id:'mohammed',name:'محمد',role:'الصديق المقرّب · خفيف دم',skin:'#c18b68',hair:'#29201b',shirt:'#75836b',pants:'#333b43',style:'swept',fringe:'yes'},
  {id:'nader',name:'نادر (N)',role:'الغامض · وجهه لا يظهر كاملًا',skin:'#a97559',hair:'#171719',shirt:'#252a32',pants:'#1b2028',style:'hood',fringe:'none'}
