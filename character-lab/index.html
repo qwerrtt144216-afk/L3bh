@@ -28,6 +28,9 @@ footer{padding:12px 14px 16px;background:#080b10e8;border-top:1px solid #ffffff1
 </main>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const gltfLoader=new GLTFLoader();
+const SARAH_MODEL_URL='https://cdn.mint.gg/owned-artifacts/bddd6f2d7dbc16a7fd2e19e8fbdeb456c0c666470278e7b3e60e7a77c4dff277';
 const stage=document.querySelector('#stage'), scene=new THREE.Scene();scene.background=new THREE.Color('#111923');scene.fog=new THREE.Fog('#111923',8,18);
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.35,7.8);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
@@ -80,7 +83,7 @@ const people=[
  {id:'nader',name:'نادر (N)',role:'الغامض · وجهه لا يظهر كاملًا',skin:'#a97559',hair:'#171719',shirt:'#252a32',pants:'#1b2028',style:'hood',fringe:'none'}
 ];
 let active=0,current=null,rot=0,drag=false,lastX=0,zoom=7.8;
-function show(i){active=i;if(current)scene.remove(current);current=makePerson(people[i]);scene.add(current);document.querySelector('#name').textContent=people[i].name;document.querySelector('#desc').textContent=people[i].role;document.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('active',n===i))}
+function show(i){active=i;if(current){scene.remove(current);current=null}document.querySelector('#name').textContent=people[i].name;document.querySelector('#desc').textContent=people[i].role;document.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('active',n===i));if(people[i].id==='sarah'){const loadingLabel=document.querySelector('#desc');loadingLabel.textContent='جاري تحميل مجسم سارة الواقعي…';gltfLoader.load(SARAH_MODEL_URL,g=>{if(active!==i)return;current=g.scene;const box=new THREE.Box3().setFromObject(current),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());current.position.x-=center.x;current.position.z-=center.z;current.position.y-=box.min.y;const scale=2.9/size.y;current.scale.setScalar(scale);scene.add(current);loadingLabel.textContent='سارة · مجسم واقعي جاهز من ملف GLB';},undefined,err=>{console.error('Sarah GLB load failed',err);if(active===i)loadingLabel.textContent='تعذر تحميل ملف GLB؛ تحقق من الاتصال ثم أعد الاختيار.'});}else{current=makePerson(people[i]);scene.add(current)}}
 const choices=document.querySelector('#choices');people.forEach((p,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<b>'+p.name+'</b><span>'+p.role.split('·')[0]+'</span>';b.onclick=()=>show(i);choices.appendChild(b)});show(0);
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.012;lastX=e.clientX});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.7,10);},{passive:true});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(stage);resize();
