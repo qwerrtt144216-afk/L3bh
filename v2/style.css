@@ -22,3 +22,8 @@
 #titleScreen.leaving{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
 @keyframes titleBreath{from{transform:scale(1);opacity:.5}to{transform:scale(1.08);opacity:1}}
 @keyframes symbolPulse{0%,100%{opacity:.68;text-shadow:0 0 16px #a83c3560}50%{opacity:1;text-shadow:0 0 38px #a83c35b0}}
+
+body.fallback-mode #world{background:radial-gradient(ellipse at 50% 42%,#263238 0%,#11191d 34%,#030506 82%)}
+body.fallback-mode #world:before{content:"";position:absolute;left:50%;top:18%;width:min(34vw,240px);height:min(54vw,390px);transform:translateX(-50%);border-radius:48% 48% 16% 16%;background:linear-gradient(#080b0d 0 20%,#15191a 22% 55%,#080a0b 56%);filter:drop-shadow(0 0 35px #000);opacity:.72}
+body.fallback-mode #world:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 12%,#000b 100%);pointer-events:none}
+body.fallback-mode #loading{display:none}
