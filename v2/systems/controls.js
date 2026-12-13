@@ -1,0 +1,1 @@
+export function bindControls({next,interact,sound,onNext,onInteract,onSound}){next.addEventListener('click',onNext);interact.addEventListener('click',onInteract);sound.addEventListener('click',()=>{const on=onSound();sound.textContent=on?'♫':'♪'})}
