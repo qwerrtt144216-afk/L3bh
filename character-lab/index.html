@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>آخر من بقي | معرض الشخصيات</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090b10;color:#f4f1eb;font-family:'IBM Plex Sans Arabic',sans-serif;overflow:hidden}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#202a35 0,#10151d 44%,#080a0e 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid #ffffff18;background:#080b10a8;z-index:2}
+.brand{font-weight:700;letter-spacing:.4px}.brand small{display:block;color:#929ba8;font-weight:400;font-size:11px}
+#stage{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:14px;color:#aeb8c5;background:#101722b8;border:1px solid #ffffff18;padding:7px 11px;border-radius:20px;font-size:11px;pointer-events:none}
+.info{position:absolute;right:18px;top:18px;max-width:240px;pointer-events:none;text-shadow:0 2px 8px #000}
+.info h1{font-size:26px;margin:0 0 4px}.info p{margin:0;color:#b7c0cc;font-size:12px;line-height:1.7}
+footer{padding:12px 14px 16px;background:#080b10e8;border-top:1px solid #ffffff18;z-index:2}
+.choices{display:flex;gap:9px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
+.choice{flex:0 0 118px;border:1px solid #ffffff20;background:#151b24;color:#e8eaf0;border-radius:13px;padding:9px 10px;text-align:right;font:inherit;cursor:pointer}
+.choice b{display:block;font-size:13px}.choice span{font-size:10px;color:#9ba6b5}.choice.active{border-color:#c7a879;background:#29251f;box-shadow:0 0 0 1px #c7a87944}
+.note{color:#778392;font-size:10px;margin-top:8px;text-align:center}
+@media(min-width:800px){header{padding:18px 32px}.choice{flex-basis:145px;padding:12px}.info{right:32px;top:30px}.info h1{font-size:34px}}
+</style>
+</head>
+<body><main id="app">
+<header><div class="brand">آخر من بقي <small>مختبر تصميم الشخصيات · Three.js</small></div><div style="font-size:11px;color:#c7a879">CHARACTER LAB / 01</div></header>
+<section id="stage"><div class="info"><h1 id="name">فهد</h1><p id="desc">البطل · هادئ ويفكر كثيرًا</p></div><div class="hint">اسحب لتدوير الشخصية · قرّب بإصبعين أو عجلة الفأرة</div></section>
+<footer><div class="choices" id="choices"></div><div class="note">هذه نماذج أولية ثلاثية الأبعاد لتثبيت الهيئة العامة؛ تفاصيل الوجوه والملابس النهائية تُعتمد معك لاحقًا.</div></footer>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const stage=document.querySelector('#stage'), scene=new THREE.Scene();scene.background=new THREE.Color('#111923');scene.fog=new THREE.Fog('#111923',8,18);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.35,7.8);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcbdcff,0x332b26,2.1));
+const key=new THREE.DirectionalLight(0xffe4c2,3.2);key.position.set(-3,6,5);key.castShadow=true;scene.add(key);
+const rim=new THREE.DirectionalLight(0x8caedb,2.2);rim.position.set(4,3,-4);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:'#202832',roughness:.82}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(10,30,'#46515d','#28313b');grid.position.y=-.03;scene.add(grid);
+const mat=(color,rough=.72,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const skin= c=>mat(c,.78), hair= c=>mat(c,.88), cloth=c=>mat(c,.92), shoe=mat('#17191d',.8);
+function ball(parent,name,pos,scale,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.name=name;o.position.set(...pos);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function limb(parent,a,b,r1,r2,m){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=v2.clone().sub(v1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),18),m);o.position.copy(v1).add(v2).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
+function makePerson(cfg){const root=new THREE.Group();const sk=skin(cfg.skin),hm=hair(cfg.hair),shirt=cloth(cfg.shirt),pants=cloth(cfg.pants);
+ // legs, shoes, torso and neck
+ for(const s of [-1,1]){limb(root,[s*.19,.98,0],[s*.21,.22,0],.105,.075,pants);ball(root,'shoe',[s*.21,.12,.09],[.13,.09,.23],shoe)}
+ ball(root,'torso',[0,1.43,0],[.34,.49,.2],shirt);ball(root,'neck',[0,1.91,0],[.105,.16,.105],sk);
+ // arms with connected shoulders/elbows/hands
+ for(const s of [-1,1]){ball(root,'shoulder',[s*.35,1.73,0],[.15,.16,.15],shirt);limb(root,[s*.37,1.69,0],[s*.48,1.19,.015],.105,.075,shirt);ball(root,'elbow',[s*.48,1.19,.015],[.08,.08,.08],sk);limb(root,[s*.48,1.19,.015],[s*.46,.82,.06],.072,.052,sk);ball(root,'hand',[s*.46,.76,.07],[.075,.105,.06],sk)}
+ // head and face
+ const head=ball(root,'head',[0,2.18,0],[.285,.36,.255],sk);
+ // ears
+ for(const s of [-1,1])ball(root,'ear',[s*.28,2.17,0],[.065,.095,.055],sk);
+ // hair cap and fringe
+ ball(root,'hair-cap',[0,2.43,-.018],[.29,.16,.27],hm);
+ if(cfg.fringe!=='none'){for(let i=-2;i<=2;i++)ball(root,'fringe',[i*.075,2.34,.205],[.065,.105,.07],hm)}
+ // brows, eyes, nose, mouth
+ for(const s of [-1,1]){ball(root,'brow',[s*.105,2.245,.222],[.075,.018,.018],hm);ball(root,'eye-white',[s*.105,2.19,.229],[.043,.03,.018],mat('#eee9df',.35));ball(root,'iris',[s*.105,2.19,.246],[.018,.022,.01],mat(cfg.eyes||'#38261f',.3));ball(root,'pupil',[s*.105,2.19,.254],[.008,.012,.006],mat('#090a0b',.2))}
+ ball(root,'nose',[0,2.12,.255],[.045,.075,.06],sk);ball(root,'mouth',[0,2.015,.238],[.055,.012,.012],mat('#70433d'));
+ // hair silhouette variation
+ if(cfg.style==='swept'){ball(root,'swept-hair',[-.11,2.49,-.02],[.22,.11,.23],hm)}
+ if(cfg.style==='long'){ball(root,'back-hair',[0,2.19,-.17],[.28,.36,.13],hm)}
+ if(cfg.style==='hood'){ball(root,'hood',[0,2.28,-.04],[.36,.43,.3],shirt);ball(root,'hood-front',[0,2.34,.17],[.29,.3,.13],shirt)}
+ if(cfg.jacket){ball(root,'jacket',[0,1.45,.025],[.36,.49,.215],cloth(cfg.jacket))}
+ root.userData.cfg=cfg;return root}
+const people=[
+ {id:'fahd',name:'فهد',role:'البطل · هادئ ويفكر كثيرًا',skin:'#b87954',hair:'#171412',shirt:'#657b83',pants:'#303943',style:'swept',fringe:'yes'},
+ {id:'khaled',name:'خالد',role:'الصديق · اجتماعي ومرح',skin:'#a96948',hair:'#17110f',shirt:'#9b7958',pants:'#30343b',style:'short',fringe:'yes',eyes:'#241b17'},
+ {id:'sarah',name:'سارة',role:'الشخصية الأساسية · ذكية وحنونة',skin:'#d59b79',hair:'#211611',shirt:'#8b6574',pants:'#292a35',style:'long',fringe:'yes'},
+ {id:'raed',name:'رائد',role:'صاحب السر · كتوم ومراقب',skin:'#bd8969',hair:'#211d1a',shirt:'#424a55',pants:'#202630',style:'short',fringe:'none',jacket:'#252d38'},
+ {id:'mohammed',name:'محمد',role:'الصديق المقرّب · خفيف دم',skin:'#c18b68',hair:'#29201b',shirt:'#75836b',pants:'#333b43',style:'swept',fringe:'yes'},
+ {id:'nader',name:'نادر (N)',role:'الغامض · وجهه لا يظهر كاملًا',skin:'#a97559',hair:'#171719',shirt:'#252a32',pants:'#1b2028',style:'hood',fringe:'none'}
+];
+let active=0,current=null,rot=0,drag=false,lastX=0,zoom=7.8;
+function show(i){active=i;if(current)scene.remove(current);current=makePerson(people[i]);scene.add(current);document.querySelector('#name').textContent=people[i].name;document.querySelector('#desc').textContent=people[i].role;document.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('active',n===i))}
+const choices=document.querySelector('#choices');people.forEach((p,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<b>'+p.name+'</b><span>'+p.role.split('·')[0]+'</span>';b.onclick=()=>show(i);choices.appendChild(b)});show(0);
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.012;lastX=e.clientX});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.7,10);},{passive:true});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(stage);resize();
+function animate(){requestAnimationFrame(animate);if(current){current.rotation.y=rot;current.position.y=Math.sin(performance.now()*.0015)*.012}camera.position.z+=(zoom-camera.position.z)*.08;camera.lookAt(0,1.35,0);renderer.render(scene,camera)}animate();
+</script></body></html>
