@@ -105,7 +105,7 @@ building(0,-78,15,6.2,13,0x77766e);
 groundPlane(15,14,0,-78,0x79776e,.04);
 const brokenDoor=box(1.55,2.65,.18,mat(0x292a2b),0,1.32,-71.35);
 for(const x of [-4.3,4.3]){box(.12,3,.12,mat(0x4e4a43),x,1.5,-70.9);box(.8,.12,.12,mat(0x4e4a43),x,2.95,-70.9)}
-makeSign(0,-68.4,'المبنى القديم','لا تقترب بعد حلول الليل');
+makeSign(9,-68.4,'المبنى القديم','لا تقترب بعد حلول الليل');
 for(let i=0;i<9;i++){const pebble=sphere(.16+i*.006,mat(0x77746d),-5+i*1.2,.11,-63+(i%3)*.8,scene,1,.35,.7)}
 // Curbs, palms and additional houses make the main road feel like a lived-in neighborhood.
 for(const z of [-4,-18,-32,-46,-60]){for(const side of [-1,1]){tree(side*29,z);lamp(side*11.8,z)}}
@@ -169,7 +169,7 @@ const player=human('فهد',0xc18a70,0x171416,0x17191d,0x26282b,'messy','hoodie'
 const npc1=human('خالد',0xc18a71,0x171416,0xe8e3d8,0xb7a27f,'curly','tee',{backpack:true});npc1.position.set(5,0,-22);scene.add(npc1);
 const npc2=human('سارة',0xe1ac91,0x241916,0x1d1d20,0x2d2d32,'long','sweater');npc2.position.set(-6,0,-28);scene.add(npc2);
 const npc3=human('رائد',0xbd896f,0x181518,0x17283b,0x292d34,'swept','jacket');npc3.position.set(-20,0,-42);scene.add(npc3);
-const npc4=human('نادر',0xb98a70,0x171416,0x343437,0x1b1d20,'messy','tee',{headphones:true});npc4.position.set(1.8,0,-72);scene.add(npc4);
+const npc4=human('نادر',0xb98a70,0x171416,0x343437,0x1b1d20,'messy','tee',{headphones:true});npc4.position.set(.8,0,-69.5);scene.add(npc4);
 const castNpcs=[npc1,npc2,npc3,npc4];
 function car(){const g=new THREE.Group();g.position.set(5,0,3);scene.add(g);box(2.5,.72,4.5,mat(0x343c45,.45,.25),0,.72,0,g);box(2.05,.78,2.15,mats.glass,0,1.37,-.25,g);for(const x of [-1.25,1.25])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}return g}car();
 function marker(x,z,color=0xe4bc7e){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,8,32),mat(color,.45,.2));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.3,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35}));beam.position.y=.75;g.add(beam);return g}
