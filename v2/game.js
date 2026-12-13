@@ -56,6 +56,8 @@ function advance(){if(!started||choiceDone)return;if(beat<beats.length-1){beat++
 function begin(){if(started)return;started=true;$('titleScreen')?.classList.add('leaving');$('loading')?.remove();world.setCloseup(true);showBeat();setTimeout(()=>$('titleScreen')?.remove(),1300)}
 window.startGame=begin;
 bindControls({next:$('next'),interact:$('interact'),sound:$('sound'),onNext:advance,onInteract:advance,onSound:toggleSound});
+const sarahPreview=$('previewSarah');
+if(sarahPreview)sarahPreview.addEventListener('click',()=>{const visible=cast.toggleSarahPreview();sarahPreview.textContent=visible?'إخفاء سارة':'معاينة سارة';});
 function frame(now){requestAnimationFrame(frame);const dt=lastTime?Math.min((now-lastTime)/1000,.05):.016;lastTime=now;cast.update(dt);world.render(dt)}
 requestAnimationFrame(frame);
 $('loading').style.opacity='0';setTimeout(()=>$('loading')?.remove(),900);
