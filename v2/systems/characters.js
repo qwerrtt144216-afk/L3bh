@@ -1,4 +1,5 @@
 import * as THREE from 'https://esm.sh/three@0.160.0';
+import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 export function createCharacters(scene){
  const material=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -47,6 +48,18 @@ export function createCharacters(scene){
  const fahd=person(-1.25,-1.25,0x344b60,0xb98263,0x171719);
  const remoteKhalid=person(1.3,-1.2,0x59634c,0xa9765a,0x201a17);remoteKhalid.root.visible=false;
  const raed=person(-3.9,-2.4,0x665044,0xb98262,0x191817);raed.root.visible=false;
+ // Sarah's imported GLB model (static CC0 asset); shown only in her story scenes.
+ const sarahRoot=new THREE.Group();sarahRoot.position.set(1.25,0,-1.35);sarahRoot.visible=false;scene.add(sarahRoot);
+ let sarahLoaded=false,sarahFailed=false;
+ const SARAH_GLB='https://cdn.mint.gg/owned-artifacts/bddd6f2d7dbc16a7fd2e19e8fbdeb456c0c666470278e7b3e60e7a77c4dff277';
+ new GLTFLoader().load(SARAH_GLB,gltf=>{
+  const model=gltf.scene;
+  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+  const height=Math.max(size.y,.01);model.scale.setScalar(1.72/height);
+  const centered=new THREE.Box3().setFromObject(model);model.position.y-=centered.min.y;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  sarahRoot.add(model);sarahLoaded=true;
+ },undefined,error=>{sarahFailed=true;console.warn('Sarah GLB failed to load:',error)});
  let elapsed=0,pose='idle',talking=false;
  function perform(who,line,action){
   talking=['الراوي','فهد','خالد','رائد'].includes(who);
@@ -57,6 +70,7 @@ export function createCharacters(scene){
   pose=action||inferred;
   if(action==='khalid_wave'||action==='khalid_play')remoteKhalid.root.visible=false;
   if(action==='raed_enter')raed.root.visible=true;
+  sarahRoot.visible=who==='سارة';
  }
  function update(dt){
   elapsed+=dt;
@@ -78,5 +92,5 @@ export function createCharacters(scene){
   if(pose==='flinch')fahd.body.rotation.z=Math.sin(elapsed*16)*.035;
   else fahd.body.rotation.z=0;
  }
- return {fahd,remoteKhalid,raed,perform,update};
+ return {fahd,remoteKhalid,raed,sarah:{root:sarahRoot,get loaded(){return sarahLoaded},get failed(){return sarahFailed}},perform,update};
 }
