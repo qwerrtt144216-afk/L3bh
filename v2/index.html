@@ -55,4 +55,38 @@
  },12000);
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+ const title=document.getElementById('titleScreen');
+ const start=document.getElementById('startGame');
+ const loading=document.getElementById('loading');
+ const speaker=document.getElementById('speaker');
+ const line=document.getElementById('line');
+ const next=document.getElementById('next');
+ const app=document.getElementById('app');
+ let fallbackMode=false,step=0;
+ const opening=[
+  ['فهد','أنا فهد. إذا كنت تسمعني الآن، فمعناه إنك دخلت حكايتي… بس لا تتوقع إني بعرف أشرح لك كل شيء من البداية. فيه أشياء حتى أنا للحين ما فهمتها.'],
+  ['الراوي','رفع فهد عينه وناظر مباشرة إلى الأمام، كأنه يشوفك أنت خلف الشاشة. سكت لحظة، ثم رجع بنظره إلى الغرفة.'],
+  ['الراوي','كانت الظهيرة عادية في القصيم. ضوء الشمس يدخل من نافذة غرفة فهد، وصوت المكيف يملأ المكان.'],
+  ['الراوي','كان يظن أن أصعب ما في حياته هو خسارة شخص عزيز… لكنه لم يكن يعرف أن أحدًا بدأ يراقبه.']
+ ];
+ function start(){
+  if(typeof window.startGame==='function'){window.startGame();return;}
+  fallbackMode=true;document.body.classList.add('fallback-mode');
+  if(title)title.classList.add('leaving');if(loading)loading.style.display='none';
+  if(speaker)speaker.textContent=opening[0][0];if(line)line.textContent=opening[0][1];
+  if(next)next.textContent='متابعة ←';
+  setTimeout(()=>{if(title)title.remove()},1300);
+ }
+ if(start)start.addEventListener('click',start);
+ if(next)next.addEventListener('click',function(){
+  if(!fallbackMode)return;
+  step=Math.min(step+1,opening.length-1);
+  if(speaker)speaker.textContent=opening[step][0];if(line)line.textContent=opening[step][1];
+  if(step===opening.length-1){next.textContent='إعادة المقدمة';step=-1;}
+ });
+ window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'&&String(e.target.src).includes('game.js')){if(loading){loading.style.display='none';}document.body.classList.add('fallback-mode');}} ,true);
+})();
+</script>\n</body></html>
