@@ -335,7 +335,7 @@ function applyActorLine(item){
  if(name==='الراوي'||!speaker){
   cutscene.cameraPosition.copy(player.position).addScaledVector(back,4.8);cutscene.cameraPosition.y=player.position.y+2.55;
   cutscene.lookAt.copy(player.position).add(new THREE.Vector3(0,1.4,0));
-  $('cinemaCue').textContent='لقطة ثنائية · '+cutscene.partnerName;
+  $('cinemaCue').textContent=chapterIndex===0&&!openingDone?'مقدمة · فهد':'لقطة ثنائية · '+cutscene.partnerName;
  }else{
   const closeOffset=name==='فهد'?-0.72:0.72;
   cutscene.cameraPosition.copy(speaker.position).addScaledVector(back,2.55).addScaledVector(right,closeOffset);
