@@ -1,5 +1,18 @@
 export function bindControls({next,interact,sound,onNext,onInteract,onSound}){
- const activate=(el,fn)=>{if(!el)return;let last=0;const run=e=>{const now=Date.now();if(now-last<350)return;last=now;e?.preventDefault?.();fn()};el.addEventListener('click',run);el.addEventListener('touchend',run,{passive:false});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run(e)}})};
- activate(next,onNext);activate(interact,onInteract);
- if(sound){activate(sound,()=>{const on=onSound();sound.textContent=on?'♫':'♪'})}
+ // A single click listener is intentional: mobile browsers synthesize click after touch.
+ const bind=(element,callback)=>{
+  if(!element)return;
+  element.addEventListener('click',event=>{
+   event.preventDefault();
+   if(element.disabled)return;
+   callback();
+  });
+  element.addEventListener('keydown',event=>{
+   if((event.key==='Enter'||event.key===' ')&&element.tagName!=='BUTTON'){
+    event.preventDefault();callback();
+   }
+  });
+ };
+ bind(next,onNext);bind(interact,onInteract);
+ if(sound)bind(sound,()=>{const enabled=onSound();sound.textContent=enabled?'♫':'♪'});
 }
