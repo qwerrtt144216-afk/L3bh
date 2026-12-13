@@ -36,7 +36,7 @@ for(let i=0;i<4;i++)box( .2,.09,1.95,mat(0x91643d),0,.68,-.12+i*.13,parkBench);
 for(let i=0;i<3;i++)box(1.95,.12,.09,mat(0x805533),0,1.05,-.53+i*.14,parkBench);
 tree(-15,-20.5);tree(-8.8,-20.5);
 function tree(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.8,8),mats.trunk);t.position.y=1.4;t.castShadow=true;g.add(t);for(let i=0;i<4;i++){const c=sphere(1.35,mats.green,(Math.random()-.5)*1.3,2.8+i*.32,(Math.random()-.5)*1.2,g,1,1.05,1);c.castShadow=true}return g}
-for(let i=0;i<26;i++)tree((i%2?1:-1)*(12+Math.random()*20),-70+i*5.4);
+for(let z=-92;z<=16;z+=13){tree(-35,z);tree(35,z);}
 // A rebuilt, walkable neighborhood with named landmarks and a large Memory Square.
 function makeSign(x,z,label,sub='') {
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;const ctx=canvas.getContext('2d');
@@ -72,6 +72,7 @@ function createMemoriesSquare(){
  }
  // Central fountain with a low stone rim and a reflective water basin.
  const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.72,1.86,.42,48),mat(0x817f75,.65));basin.position.set(15,.27,-16);basin.castShadow=true;scene.add(basin);
+ solidAreas.push({minX:13.35,maxX:16.65,minZ:-17.75,maxZ:-14.25});
  const water=new THREE.Mesh(new THREE.CircleGeometry(1.48,48),new THREE.MeshStandardMaterial({color:0x6eabb5,roughness:.18,metalness:.25,transparent:true,opacity:.9}));water.rotation.x=-Math.PI/2;water.position.set(15,.5,-16);scene.add(water);
  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.24,.38,.82,20),mat(0xd1c4ac));pillar.position.set(15,.84,-16);scene.add(pillar);
  const jet=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.85,12),new THREE.MeshStandardMaterial({color:0xa8dce4,transparent:true,opacity:.65,roughness:.15}));jet.position.set(15,1.55,-16);scene.add(jet);
@@ -91,7 +92,7 @@ benchAt(-12,-17.5,Math.PI/2);tree(-16.3,-20.8);tree(-8,-20.8);lamp(-8,-14.4);
 groundPlane(13,10,5,-22,0x9b9b90,.065);groundPlane(11,8,5,-22,0xbab6aa,.08);
 const shelter=new THREE.Group();shelter.position.set(5,0,-22);scene.add(shelter);
 for(const x of [-4.1,4.1])for(const z of [-2.8,2.8])box(.18,2.5,.18,mat(0x5c4735),x,1.25,z,shelter);
-for(let i=0;i<7;i++)box(1.25,.12,.18,mat(0x795638),0,2.55,-3+i,.0,shelter);
+for(let i=0;i<7;i++)box(1.25,.12,.18,mat(0x795638),0,2.55,-3+i,shelter);
 benchAt(2.4,-24.1,0);benchAt(7.5,-24.1,0);lamp(10,-22);
 makeSign(5,-16.6,'مجلس الحي','مكان تجمع الأصدقاء');
 // An alley with low walls, lights and paving; the confrontation waypoint is not inside a building.
@@ -108,7 +109,7 @@ makeSign(0,-68.4,'المبنى القديم','لا تقترب بعد حلول ا
 for(let i=0;i<9;i++){const pebble=sphere(.16+i*.006,mat(0x77746d),-5+i*1.2,.11,-63+(i%3)*.8,scene,1,.35,.7)}
 // Curbs, palms and additional houses make the main road feel like a lived-in neighborhood.
 for(const z of [-4,-18,-32,-46,-60]){for(const side of [-1,1]){tree(side*29,z);lamp(side*11.8,z)}}
-for(const x of [-32,32])for(const z of [-12,-34,-56,-78])building(x,z,7,4.8,8,0xc6b99f);
+for(const x of [-32,32])for(const z of [-27,-59])building(x,z,7,4.8,8,0xc6b99f);
 
 function human(name,skin,hair,shirt,pants,style='messy',outfit='tee',extras={}){
  const g=new THREE.Group();g.userData.name=name;g.userData.age=({'فهد':17,'خالد':16,'سارة':16,'رائد':17,'نادر':16})[name]||16;
@@ -167,7 +168,7 @@ function human(name,skin,hair,shirt,pants,style='messy',outfit='tee',extras={}){
 const player=human('فهد',0xc18a70,0x171416,0x17191d,0x26282b,'messy','hoodie');player.position.set(0,0,5);scene.add(player);
 const npc1=human('خالد',0xc18a71,0x171416,0xe8e3d8,0xb7a27f,'curly','tee',{backpack:true});npc1.position.set(5,0,-22);scene.add(npc1);
 const npc2=human('سارة',0xe1ac91,0x241916,0x1d1d20,0x2d2d32,'long','sweater');npc2.position.set(-6,0,-28);scene.add(npc2);
-const npc3=human('رائد',0xbd896f,0x181518,0x17283b,0x292d34,'swept','jacket');npc3.position.set(-9,0,-42);scene.add(npc3);
+const npc3=human('رائد',0xbd896f,0x181518,0x17283b,0x292d34,'swept','jacket');npc3.position.set(-20,0,-42);scene.add(npc3);
 const npc4=human('نادر',0xb98a70,0x171416,0x343437,0x1b1d20,'messy','tee',{headphones:true});npc4.position.set(1.8,0,-72);scene.add(npc4);
 const castNpcs=[npc1,npc2,npc3,npc4];
 function car(){const g=new THREE.Group();g.position.set(5,0,3);scene.add(g);box(2.5,.72,4.5,mat(0x343c45,.45,.25),0,.72,0,g);box(2.05,.78,2.15,mats.glass,0,1.37,-.25,g);for(const x of [-1.25,1.25])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}return g}car();
