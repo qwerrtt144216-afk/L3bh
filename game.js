@@ -412,7 +412,7 @@ function closeDialogue(){$('dialogue').classList.add('hidden');dialogOpen=false;
 $('continueBtn').onclick=()=>{if(lineIndex<currentLines.length-1){lineIndex++;showLine()}else finishScene()};
 function interact(){if(dialogOpen)return;const target=activeZone();if(!target||!near||near!==target){toast('اتبع العلامة الذهبية واقترب منها أولًا');return}startScene()}
 $('actionBtn').onclick=interact;
-$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('تمت إعادة البداية')}};
+$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};openingDone=false;save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('تمت إعادة البداية')}};
 $('soundBtn').onclick=()=>toggleAmbientSound();
 let ambientAudio=null,ambientEnabled=false;
 function toggleAmbientSound(){
@@ -444,5 +444,18 @@ const behind=new THREE.Vector3(Math.sin(lookYaw)*7.8,3.85+lookPitch*2,Math.cos(l
 const region=player.position.x>5&&player.position.x<26&&player.position.z< -7&&player.position.z> -26?'ساحة الذكريات':player.position.x< -15&&player.position.z< -26&&player.position.z> -51?'ممر الحي':player.position.z< -71&&player.position.x>-8&&player.position.x<8?'داخل المبنى القديم':player.position.z< -60?'المبنى القديم':player.position.z< -5?'الحي السكني':'الشارع الرئيسي';$('locationName').textContent=region;const zoneTarget=activeZone();near=null;const distanceToTarget=zoneTarget?Math.hypot(player.position.x-zoneTarget.x,player.position.z-zoneTarget.z):Infinity;if(distanceToTarget<3.4)near=zoneTarget;if(near&&!dialogOpen){$('prompt').classList.remove('hidden');$('actionBtn').classList.remove('hidden')}else{$('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden')}
 if(zoneTarget&&near===zoneTarget)$('prompt').textContent='اضغط تفاعل لبدء المشهد';else $('prompt').textContent='اتبع السهم الذهبي إلى الموقع التالي';updateGuide()
 castNpcs.forEach((npc,i)=>{const phase=now*.0011+npc.userData.idlePhase;npc.position.y=Math.sin(phase)*.008;npc.rotation.y=Math.sin(phase*.55+i)*.035;npc.userData.torso.scale.y=1+Math.sin(phase*1.4)*.012;npc.userData.limbs.forEach((limb,j)=>{limb.arm.rotation.x=Math.sin(phase*.7+j)*.035;limb.leg.rotation.x=Math.sin(phase*.6+j)*.012})});if(!dialogOpen&&moveX===0&&moveY===0){player.userData.torso.scale.y=1+Math.sin(now*.002)*.008}else if(moveX!==0||moveY!==0){player.userData.torso.scale.y=1+Math.sin(now*.018)*.016}renderer.render(scene,camera)}
-setObjective();if(chapterIndex===0||chapters[chapterIndex].ending)startScene();else{const resumeTarget=activeZone();if(resumeTarget)player.position.set(resumeTarget.x,0,resumeTarget.z+4.5);updateGuide()}requestAnimationFrame(animate);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),800);
+setObjective();
+const titleScreen=$('titleScreen'),continueButton=$('continueStoryBtn');
+const hasSavedProgress=progress.version===3&&Number(progress.chapter)>0;
+if(hasSavedProgress)continueButton.classList.remove('hidden');
+function enterGame(resume){
+ titleScreen.classList.add('title-screen-leaving');
+ setTimeout(()=>{titleScreen.remove();
+  if(resume&&hasSavedProgress){const resumeTarget=activeZone();if(resumeTarget)player.position.set(resumeTarget.x,0,resumeTarget.z+4.5);updateGuide();if(chapters[chapterIndex].ending)startScene();}
+  else{chapterIndex=0;branch={};openingDone=false;save();player.position.set(0,0,5);setObjective();startScene();}
+ },500);
+}
+$('startStoryBtn').onclick=()=>enterGame(false);
+continueButton.onclick=()=>enterGame(true);
+requestAnimationFrame(animate);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),800);
 })().catch(error=>{console.error('Game startup failed:',error);const loading=document.getElementById('loading');if(loading){loading.style.opacity='1';loading.innerHTML='<div class="loader-mark">!</div><div>تعذّر تشغيل اللعبة</div><small style="max-width:280px;text-align:center;line-height:1.8">تأكد من اتصال الإنترنت، ثم حدّث الصفحة. إذا استمرت المشكلة جرّب فتحها في Safari.</small><code id="startup-error" style="display:block;max-width:280px;overflow-wrap:anywhere;direction:ltr;text-align:left;font-size:10px;opacity:.75;margin-top:8px"></code><button onclick="location.reload()" style="margin-top:14px;padding:10px 22px;border:0;border-radius:8px;background:#e9c58c;color:#171717;font:inherit">إعادة المحاولة</button>';const detail=document.getElementById('startup-error');if(detail)detail.textContent=String(error&&error.message||error).slice(0,220)}});
