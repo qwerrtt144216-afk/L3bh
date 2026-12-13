@@ -278,6 +278,7 @@ function blockedAt(x,z){
 }function setObjective(){const c=chapters[chapterIndex];$('chapter').textContent=c.name;$('clock').textContent=c.time;$('objective').textContent=c.objective||'انتهى الفصل';const target=activeZone();zones.forEach(z=>z.m.visible=!!target&&z===target);updateGuide()}
 function updateGuide(){const target=activeZone(),wrap=$('guideArrow');if(!target||dialogOpen){wrap.classList.add('hidden');return}const dx=target.x-player.position.x,dz=target.z-player.position.z,distance=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)+lookYaw;$('guideArrowIcon').style.transform=`rotate(${angle*180/Math.PI}deg)`;$('guideDistance').textContent=distance<3.4?'وصلت للموقع':`يبعد ${Math.round(distance)} م`;wrap.classList.remove('hidden')}
 function linesFor(c,index=chapterIndex){let arr=c.lines||[];if(c.branches){const previous=index>0?branch[String(index-1)]:null;arr=previous&&c.branches[previous]?c.branches[previous]:[]}if(c.extra)arr=arr.concat(c.extra);return arr}
+let openingDone=false;
 let currentLines=[],lineIndex=0,cutscene={active:false,actors:[],snapshot:[],cameraPosition:new THREE.Vector3(),lookAt:new THREE.Vector3(),speaker:null,mood:'neutral',start:0};
 const actorsByName={'فهد':player,'خالد':npc1,'سارة':npc2,'رائد':npc3,'نادر':npc4};
 const defaultPartner={0:'سارة',1:'سارة',2:'سارة',3:'سارة',4:'سارة',5:'خالد',6:'خالد',7:'خالد',8:'خالد',9:'خالد',10:'خالد',11:'خالد',12:'خالد',13:'خالد',14:'خالد',15:'خالد',16:'نادر',17:'نادر',18:'نادر',19:'خالد',20:'خالد'};
@@ -293,22 +294,27 @@ function cameraBasis(){
  return {back:new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right:new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw))};
 }
 function stageCinematic(){
+ const openingSolo=chapterIndex===0&&!openingDone;
  const names=[...new Set(currentLines.map(v=>v[0]).filter(n=>actorsByName[n]&&n!=='فهد'))];
- const partnerName=names[0]||defaultPartner[chapterIndex]||'خالد';
- const partner=actorsByName[partnerName]||npc1;
+ const partnerName=openingSolo?null:(names[0]||defaultPartner[chapterIndex]||'خالد');
+ const partner=partnerName?(actorsByName[partnerName]||npc1):null;
  const all=[player,npc1,npc2,npc3,npc4];
  cutscene.snapshot=all.map(a=>({actor:a,position:a.position.clone(),rotation:a.rotation.clone(),visible:a.visible}));
  const center=player.position.clone();
  const {back,right}=cameraBasis();
- player.position.copy(center.clone().addScaledVector(right,-1.12));player.position.y=0;
- partner.position.copy(center.clone().addScaledVector(right,1.12));partner.position.y=0;
- const faceRight=Math.atan2(right.x,right.z);
- player.rotation.y=faceRight;partner.rotation.y=faceRight+Math.PI;
+ if(partner){
+  player.position.copy(center.clone().addScaledVector(right,-1.12));player.position.y=0;
+  partner.position.copy(center.clone().addScaledVector(right,1.12));partner.position.y=0;
+  const faceRight=Math.atan2(right.x,right.z);
+  player.rotation.y=faceRight;partner.rotation.y=faceRight+Math.PI;
+ }else{
+  player.position.copy(center);player.rotation.y=Math.atan2(back.x,back.z);
+ }
  all.forEach(a=>{a.visible=a===player||a===partner});
- cutscene.actors=[player,partner];cutscene.partnerName=partnerName;cutscene.active=true;cutscene.start=performance.now();
+ cutscene.actors=partner?[player,partner]:[player];cutscene.partnerName=partnerName||'فهد';cutscene.active=true;cutscene.start=performance.now();
  cutscene.cameraPosition.copy(center).addScaledVector(back,4.8);cutscene.cameraPosition.y=center.y+2.55;
  cutscene.lookAt.copy(center).add(new THREE.Vector3(0,1.45,0));
- $('cinemaCue').classList.remove('hidden');$('cinemaCue').textContent='لقطة ثنائية · '+partnerName;
+ $('cinemaCue').classList.remove('hidden');$('cinemaCue').textContent=openingSolo?'مقدمة · فهد':'لقطة ثنائية · '+partnerName;
  zones.forEach(z=>z.m.visible=false);
 }
 function restoreCinematic(){
@@ -378,12 +384,14 @@ function showLine(){
 function startScene(){
  const c=chapters[chapterIndex];dialogOpen=true;$('dialogue').classList.remove('hidden');
  $('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden');updateGuide();
- currentLines=c.intro?c.intro.concat(linesFor(c,chapterIndex)):linesFor(c,chapterIndex);
+ const openingLines=[['الراوي','قبل لا تبدأ الأحداث، خلّنا نعرف صاحب الحكاية. هذا فهد، عمره سبعة عشر عامًا، يعيش في القصيم.'],['الراوي','فهد هادئ غالبًا، يراقب أكثر مما يتكلم، وما يعطي ثقته لأي أحد بسرعة. لكنه إذا ارتاح لشخص، صار وفيًّا له ويحسب وجوده جزءًا من يومه.'],['الراوي','يقضي جزءًا من وقته بين دراسته وجلسات البلايستيشن وسوالف أصحابه. ما يحب يشرح اللي بداخله بسهولة؛ أحيانًا يمزح بدل ما يقول إنه متضايق، وأحيانًا يسكت وهو عنده كلام كثير.'],['الراوي','ما كانت حياته مختلفة عن حياة أي شاب بعمره، ولا كان يتوقع أن تفاصيل عادية—رسالة، جلسة لعب، ووعد بين أصحاب—بتترك أثرًا يرافقه سنوات.'],['الراوي','والآن، نرجع إلى الظهر الذي بدأت فيه الحكاية…']];
+ currentLines=chapterIndex===0&&!openingDone?openingLines:(c.intro?c.intro.concat(linesFor(c,chapterIndex)):linesFor(c,chapterIndex));
  if(!currentLines.length){currentLines=[['الراوي','ساد الصمت للحظة. لم يكن فهد يعرف ماذا يقول، لكنه قرر ألا يغادر قبل أن يفهم ما يحدث.']]}
  lineIndex=0;stageCinematic();showLine();
 }
 function finishScene(){
  const c=chapters[chapterIndex];$('continueBtn').classList.add('hidden');$('choiceList').innerHTML='';
+ if(chapterIndex===0&&!openingDone){openingDone=true;closeDialogue();startScene();return;}
  if(c.choices&&c.choices.length){
   c.choices.forEach(choice=>{const b=document.createElement('button');b.className='choice';b.textContent=choice.text;
    b.onclick=()=>{branch[String(chapterIndex)]=choice.next;chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('قرارك غيّر مسار الحكاية');if(chapters[chapterIndex].ending)startScene()};
@@ -391,7 +399,7 @@ function finishScene(){
   });
  }else if(c.ending){
   const b=document.createElement('button');b.className='choice';b.textContent='ابدأ من جديد';
-  b.onclick=()=>{chapterIndex=0;branch={};save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
+  b.onclick=()=>{chapterIndex=0;branch={};openingDone=false;save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
   $('choiceList').appendChild(b);
   const t=document.createElement('a');t.className='choice tiktok-choice';t.href='https://www.tiktok.com/@8.i_9?_r=1&_t=ZS-9CBupr4JoEI';t.target='_blank';t.rel='noopener noreferrer';t.textContent='تابعني على TikTok ↗';$('choiceList').appendChild(t);
  }else{
