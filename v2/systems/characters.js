@@ -22,7 +22,7 @@ export function createCharacters(scene){
  const remoteKhalid=person(1.3,-1.2,0x59634c,0xa9765a,0x201a17);remoteKhalid.root.visible=false;
  const raed=person(-3.9,-2.4,0x665044,0xb98262,0x191817);raed.root.visible=false;
  let elapsed=0,pose='idle',speaker='الراوي',talking=false;
- function perform(who,text,action){speaker=who;talking=who==='الراوي'||who==='فهد'||who==='خالد'||who==='رائد';pose=action||'talk';if(action==='khalid_wave')remoteKhalid.root.visible=false;if(action==='raed_enter')raed.root.visible=true;}
+ function perform(who,text,action){speaker=who;talking=who==='الراوي'||who==='فهد'||who==='خالد'||who==='رائد';const words=String(text||'');const inferred=who==='الراوي'?( /طرق|ارتجف|التفت|ظل|خلف|فجأة|خاف|توقف|حدّق/.test(words)?'flinch':/رفع|مدّ|أشار|فتح|أمسك|نظر|ناظر/.test(words)?'gesture':/جلس|عاد|رجع|انتهت|سكت|خفض/.test(words)?'look_down':'gesture'):'talk';pose=action||inferred;if(action==='khalid_wave')remoteKhalid.root.visible=false;if(action==='raed_enter')raed.root.visible=true;}
  function update(dt){elapsed+=dt;const bob=Math.sin(elapsed*2.2)*.012;
   fahd.root.position.y=fahd.baseY+bob;fahd.head.rotation.y=Math.sin(elapsed*.7)*.035;
   const speech=talking?(Math.sin(elapsed*11)>0?.035:-.01):0;fahd.mouth.scale.y=1+speech*4;
