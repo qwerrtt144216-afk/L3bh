@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), world=$('world'), chapters=window.GAME_
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;world.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,55,220);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,420);
-const hemi=new THREE.HemisphereLight(0xe6f4ff,0x79634c,2.1);scene.add(hemi);
+const hemisphereLamp=new THREE.HemisphereLight(0xe6f4ff,0x79634c,2.1);scene.add(hemisphereLamp);
 const sun=new THREE.DirectionalLight(0xffe1b3,3.2);sun.position.set(-28,42,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;scene.add(sun);
 const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const mats={sand:mat(0xb9a17d),road:mat(0x55575a),wall:mat(0xd2b994),white:mat(0xe5ddc9),dark:mat(0x26313a),glass: new THREE.MeshStandardMaterial({color:0x8eb5c4,roughness:.24,metalness:.2}),green:mat(0x687c55),trunk:mat(0x59402d),gold:mat(0xb68c53,.4,.25)};
@@ -331,9 +331,9 @@ function cameraBasis(){
 }
 function stageCinematic(){
  const openingSolo=chapterIndex===0&&!openingDone;
- const names=[...new Set(currentLines.map(v=>v[0]).filter(n=>actorsByName[n]&&n!=='فهد'))];
- const partnerName=openingSolo?null:(names[0]||defaultPartner[chapterIndex]||'خالد');
- const participants=openingSolo?[]:(names.length?names.slice(0,4).map(n=>actorsByName[n]):[actorsByName[partnerName]||npc1]);
+ const names=[...new Set(currentLines.map(v=>v[0]).filter(n=>actorsByName[n]&&n!=='فهد'&&!(n==='خالد'&&chapterIndex<18)))];
+ const partnerName=openingSolo?null:(names[0]||(chapterIndex<18?null:(defaultPartner[chapterIndex]||'خالد')));
+ const participants=(openingSolo||!partnerName)?[]:(names.length?names.slice(0,4).map(n=>actorsByName[n]):[actorsByName[partnerName]||npc1]);
  const all=[player,npc1,npc2,npc3,npc4];
  cutscene.snapshot=all.map(a=>({actor:a,position:a.position.clone(),rotation:a.rotation.clone(),visible:a.visible}));
  const center=player.position.clone();
