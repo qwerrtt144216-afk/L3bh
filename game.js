@@ -258,8 +258,8 @@ const letterProp=new THREE.Group();letterProp.position.set(-10.4,.16,-4.35);lett
 const zones=[{id:'car',x:5,z:3,m:marker(5,3)},{id:'phone',x:5,z:3,m:marker(5,3)},{id:'memory',x:15,z:-16,m:marker(15,-16)},{id:'bench',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'bench2',x:-12,z:-17.5,m:marker(-12,-17.5)},{id:'door',x:-12,z:-4.35,m:marker(-12,-4.35)},{id:'gather',x:5,z:-22,m:marker(5,-22)},{id:'memories',x:15,z:-16,m:marker(15,-16)},{id:'alley',x:-20,z:-34,m:marker(-20,-34)},{id:'confront',x:-20,z:-42,m:marker(-20,-42)},{id:'khalid',x:5,z:-22,m:marker(5,-22)},{id:'letter',x:-10.4,z:-4.35,m:marker(-10.4,-4.35)},{id:'road',x:0,z:-55,m:marker(0,-55)},{id:'inside',x:0,z:-78,m:marker(0,-78)},{id:'around',x:3,z:-70,m:marker(3,-70)}];
 let chapterIndex=0,step=0,dialogOpen=false,branch={},near=null,lookYaw=0,lookPitch=.16,moveX=0,moveY=0,keys={},velocity=new THREE.Vector3(),last=performance.now(),touchLook=null,joyPointer=null,progress=load();
 function load(){try{return JSON.parse(localStorage.getItem('akhir3dSave')||'null')||{chapter:0,branch:{}}}catch(e){return {chapter:0,branch:{}}}}
-chapterIndex=progress.version===2?Math.min(progress.chapter||0,chapters.length-1):0;branch=progress.version===2&&progress.decisions&&typeof progress.decisions==='object'?progress.decisions:{};
-function save(){try{localStorage.setItem('akhir3dSave',JSON.stringify({version:2,chapter:chapterIndex,decisions:branch}))}catch(e){}}
+chapterIndex=progress.version===3?Math.min(progress.chapter||0,chapters.length-1):0;branch=progress.version===3&&progress.decisions&&typeof progress.decisions==='object'?progress.decisions:{};
+function save(){try{localStorage.setItem('akhir3dSave',JSON.stringify({version:3,chapter:chapterIndex,decisions:branch}))}catch(e){}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
 function activeZone(){
  const c=chapters[chapterIndex];
@@ -275,7 +275,8 @@ function activeZone(){
 function blockedAt(x,z){
  if(x < -40 || x > 40 || z < -100 || z > 25)return true;
  return solidAreas.some(a=>x>a.minX-.55&&x<a.maxX+.55&&z>a.minZ-.55&&z<a.maxZ+.55);
-}function setObjective(){const c=chapters[chapterIndex];$('chapter').textContent=c.name;$('clock').textContent=c.time;$('objective').textContent=c.objective||'انتهى الفصل';const target=activeZone();zones.forEach(z=>z.m.visible=!!target&&z===target)}
+}function setObjective(){const c=chapters[chapterIndex];$('chapter').textContent=c.name;$('clock').textContent=c.time;$('objective').textContent=c.objective||'انتهى الفصل';const target=activeZone();zones.forEach(z=>z.m.visible=!!target&&z===target);updateGuide()}
+function updateGuide(){const target=activeZone(),wrap=$('guideArrow');if(!target||dialogOpen){wrap.classList.add('hidden');return}const dx=target.x-player.position.x,dz=target.z-player.position.z,distance=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)+lookYaw;$('guideArrowIcon').style.transform=`rotate(${angle*180/Math.PI}deg)`;$('guideDistance').textContent=distance<3.4?'وصلت للموقع':`يبعد ${Math.round(distance)} م`;wrap.classList.remove('hidden')}
 function linesFor(c,index=chapterIndex){let arr=c.lines||[];if(c.branches){const previous=index>0?branch[String(index-1)]:null;arr=previous&&c.branches[previous]?c.branches[previous]:[]}if(c.extra)arr=arr.concat(c.extra);return arr}
 let currentLines=[],lineIndex=0,cutscene={active:false,actors:[],snapshot:[],cameraPosition:new THREE.Vector3(),lookAt:new THREE.Vector3(),speaker:null,mood:'neutral',start:0};
 const actorsByName={'فهد':player,'خالد':npc1,'سارة':npc2,'رائد':npc3,'نادر':npc4};
@@ -376,7 +377,7 @@ function showLine(){
 }
 function startScene(){
  const c=chapters[chapterIndex];dialogOpen=true;$('dialogue').classList.remove('hidden');
- $('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden');
+ $('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden');updateGuide();
  currentLines=c.intro?c.intro.concat(linesFor(c,chapterIndex)):linesFor(c,chapterIndex);
  if(!currentLines.length){currentLines=[['الراوي','ساد الصمت للحظة. لم يكن فهد يعرف ماذا يقول، لكنه قرر ألا يغادر قبل أن يفهم ما يحدث.']]}
  lineIndex=0;stageCinematic();showLine();
@@ -390,8 +391,9 @@ function finishScene(){
   });
  }else if(c.ending){
   const b=document.createElement('button');b.className='choice';b.textContent='ابدأ من جديد';
-  b.onclick=()=>{chapterIndex=0;branch={};save();closeDialogue();setObjective();player.position.set(0,0,5);toast('بدأت حكاية جديدة')};
+  b.onclick=()=>{chapterIndex=0;branch={};save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('بدأت حكاية جديدة')};
   $('choiceList').appendChild(b);
+  const t=document.createElement('a');t.className='choice tiktok-choice';t.href='https://www.tiktok.com/@8.i_9?_r=1&_t=ZS-9CBupr4JoEI';t.target='_blank';t.rel='noopener noreferrer';t.textContent='تابعني على TikTok ↗';$('choiceList').appendChild(t);
  }else{
   const b=document.createElement('button');b.className='choice';b.textContent='متابعة إلى الفصل التالي';
   b.onclick=()=>{chapterIndex=Math.min(chapterIndex+1,chapters.length-1);save();closeDialogue();setObjective();toast('تم حفظ تقدمك')};
@@ -402,7 +404,7 @@ function closeDialogue(){$('dialogue').classList.add('hidden');dialogOpen=false;
 $('continueBtn').onclick=()=>{if(lineIndex<currentLines.length-1){lineIndex++;showLine()}else finishScene()};
 function interact(){if(dialogOpen)return;const target=activeZone();if(!target||!near||near!==target){toast('اتبع العلامة الذهبية واقترب منها أولًا');return}startScene()}
 $('actionBtn').onclick=interact;
-$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};save();closeDialogue();setObjective();player.position.set(0,0,5);toast('تمت إعادة البداية')}};
+$('restartBtn').onclick=()=>{if(confirm('إعادة القصة من البداية؟')){chapterIndex=0;branch={};save();closeDialogue();player.position.set(0,0,5);setObjective();startScene();toast('تمت إعادة البداية')}};
 $('soundBtn').onclick=()=>toggleAmbientSound();
 let ambientAudio=null,ambientEnabled=false;
 function toggleAmbientSound(){
@@ -432,7 +434,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  }}
 const behind=new THREE.Vector3(Math.sin(lookYaw)*7.8,3.85+lookPitch*2,Math.cos(lookYaw)*7.8);const target=player.position.clone().add(new THREE.Vector3(0,1.6,0));if(!cutscene.active){camera.position.lerp(target.clone().add(behind),Math.min(1,dt*6.5));camera.lookAt(target.clone().add(new THREE.Vector3(-Math.sin(lookYaw)*2,lookPitch*3,-Math.cos(lookYaw)*2)));}else{animateCinematic(now,dt)}
 const region=player.position.x>5&&player.position.x<26&&player.position.z< -7&&player.position.z> -26?'ساحة الذكريات':player.position.x< -15&&player.position.z< -26&&player.position.z> -51?'ممر الحي':player.position.z< -71&&player.position.x>-8&&player.position.x<8?'داخل المبنى القديم':player.position.z< -60?'المبنى القديم':player.position.z< -5?'الحي السكني':'الشارع الرئيسي';$('locationName').textContent=region;const zoneTarget=activeZone();near=null;const distanceToTarget=zoneTarget?Math.hypot(player.position.x-zoneTarget.x,player.position.z-zoneTarget.z):Infinity;if(distanceToTarget<3.4)near=zoneTarget;if(near&&!dialogOpen){$('prompt').classList.remove('hidden');$('actionBtn').classList.remove('hidden')}else{$('prompt').classList.add('hidden');$('actionBtn').classList.add('hidden')}
-if(zoneTarget&&near===zoneTarget)$('prompt').textContent='اضغط تفاعل لبدء المشهد';else $('prompt').textContent='اقترب من العلامة الذهبية'
+if(zoneTarget&&near===zoneTarget)$('prompt').textContent='اضغط تفاعل لبدء المشهد';else $('prompt').textContent='اتبع السهم الذهبي إلى الموقع التالي';updateGuide()
 castNpcs.forEach((npc,i)=>{const phase=now*.0011+npc.userData.idlePhase;npc.position.y=Math.sin(phase)*.008;npc.rotation.y=Math.sin(phase*.55+i)*.035;npc.userData.torso.scale.y=1+Math.sin(phase*1.4)*.012;npc.userData.limbs.forEach((limb,j)=>{limb.arm.rotation.x=Math.sin(phase*.7+j)*.035;limb.leg.rotation.x=Math.sin(phase*.6+j)*.012})});if(!dialogOpen&&moveX===0&&moveY===0){player.userData.torso.scale.y=1+Math.sin(now*.002)*.008}else if(moveX!==0||moveY!==0){player.userData.torso.scale.y=1+Math.sin(now*.018)*.016}renderer.render(scene,camera)}
-setObjective();if(chapters[chapterIndex].ending)startScene();requestAnimationFrame(animate);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),800);
+setObjective();if(chapterIndex===0||chapters[chapterIndex].ending)startScene();else{const resumeTarget=activeZone();if(resumeTarget)player.position.set(resumeTarget.x,0,resumeTarget.z+4.5);updateGuide()}requestAnimationFrame(animate);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),800);
 })().catch(error=>{console.error('Game startup failed:',error);const loading=document.getElementById('loading');if(loading){loading.style.opacity='1';loading.innerHTML='<div class="loader-mark">!</div><div>تعذّر تشغيل اللعبة</div><small style="max-width:280px;text-align:center;line-height:1.8">تأكد من اتصال الإنترنت، ثم حدّث الصفحة. إذا استمرت المشكلة جرّب فتحها في Safari.</small><code id="startup-error" style="display:block;max-width:280px;overflow-wrap:anywhere;direction:ltr;text-align:left;font-size:10px;opacity:.75;margin-top:8px"></code><button onclick="location.reload()" style="margin-top:14px;padding:10px 22px;border:0;border-radius:8px;background:#e9c58c;color:#171717;font:inherit">إعادة المحاولة</button>';const detail=document.getElementById('startup-error');if(detail)detail.textContent=String(error&&error.message||error).slice(0,220)}});
