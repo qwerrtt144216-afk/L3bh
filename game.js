@@ -333,24 +333,24 @@ function stageCinematic(){
  const openingSolo=chapterIndex===0&&!openingDone;
  const names=[...new Set(currentLines.map(v=>v[0]).filter(n=>actorsByName[n]&&n!=='فهد'))];
  const partnerName=openingSolo?null:(names[0]||defaultPartner[chapterIndex]||'خالد');
- const partner=partnerName?(actorsByName[partnerName]||npc1):null;
+ const participants=openingSolo?[]:(names.length?names.slice(0,4).map(n=>actorsByName[n]):[actorsByName[partnerName]||npc1]);
  const all=[player,npc1,npc2,npc3,npc4];
  cutscene.snapshot=all.map(a=>({actor:a,position:a.position.clone(),rotation:a.rotation.clone(),visible:a.visible}));
  const center=player.position.clone();
  const {back,right}=cameraBasis();
- if(partner){
-  player.position.copy(center.clone().addScaledVector(right,-1.12));player.position.y=0;
-  partner.position.copy(center.clone().addScaledVector(right,1.12));partner.position.y=0;
-  const faceRight=Math.atan2(right.x,right.z);
-  player.rotation.y=faceRight;partner.rotation.y=faceRight+Math.PI;
- }else{
-  player.position.copy(center);player.rotation.y=Math.atan2(back.x,back.z);
- }
- all.forEach(a=>{a.visible=a===player||a===partner});
- cutscene.actors=partner?[player,partner]:[player];cutscene.partnerName=partnerName||'فهد';cutscene.active=true;cutscene.start=performance.now();
- cutscene.cameraPosition.copy(center).addScaledVector(back,4.8);cutscene.cameraPosition.y=center.y+2.55;
+ player.position.copy(center.clone().addScaledVector(right,-1.55));player.position.y=0;
+ player.rotation.y=Math.atan2(-back.x,-back.z);
+ participants.forEach((actor,i)=>{
+  const offsets=[[1.55,0],[.35,-1.35],[-.9,-1.25],[1.15,-2.25]][i]||[0,-2];
+  actor.position.copy(center).addScaledVector(right,offsets[0]).addScaledVector(back,offsets[1]);actor.position.y=0;
+  const toCenter=center.clone().sub(actor.position);actor.rotation.y=Math.atan2(toCenter.x,toCenter.z);
+ });
+ const staged=[player,...participants];
+ all.forEach(a=>{a.visible=staged.includes(a)});
+ cutscene.actors=staged;cutscene.partnerName=participants.map(a=>a.userData.name).join(' · ')||'فهد';cutscene.active=true;cutscene.start=performance.now();
+ cutscene.cameraPosition.copy(center).addScaledVector(back,5.8);cutscene.cameraPosition.y=center.y+2.75;
  cutscene.lookAt.copy(center).add(new THREE.Vector3(0,1.45,0));
- $('cinemaCue').classList.remove('hidden');$('cinemaCue').textContent=openingSolo?'مقدمة · فهد':'لقطة ثنائية · '+partnerName;
+ $('cinemaCue').classList.remove('hidden');$('cinemaCue').textContent=openingSolo?'مقدمة · فهد':participants.length>1?'مشهد جماعي · '+cutscene.partnerName:'لقطة ثنائية · '+cutscene.partnerName;
  zones.forEach(z=>z.m.visible=false);
 }
 function restoreCinematic(){
