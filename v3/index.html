@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>آخر من بقي — SSH</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<section id="title">
+ <div class="title-mark">SSH</div><p class="eyebrow">قصة واقعية خيالية</p>
+ <h1>آخر من بقي</h1><p class="tagline">بعض الذكريات تبقى… حتى بعد أن يتغيّر كل شيء.</p>
+ <button id="start">ابدأ الحكاية</button>
+ <button id="continue" class="secondary" hidden>متابعة من آخر حفظ</button>
+ <small>تجربة ثلاثية الأبعاد — مصممة للّمس على iPad</small>
+</section>
+<div id="loading"><b>آخر من بقي</b><span>يتم تجهيز العالم…</span></div>
+<main id="game">
+ <div id="world"></div>
+ <header><div><b>آخر من بقي</b><small id="chapter">الفصل الأول</small></div><button id="sound" aria-label="الصوت">♫</button></header>
+ <div id="objective">استكشف الغرفة</div>
+ <div id="phone"><div class="phone-top">● ● ● <span>الرسائل</span></div><div id="messages"></div><button id="closePhone">إغلاق</button></div>
+ <button id="phoneButton" aria-label="الجوال">▣</button>
+ <div id="stick"><div id="stickKnob"></div></div><div id="lookHint">اسحب يمين الشاشة لتحريك الكاميرا</div>
+ <div id="dialogue"><b id="speaker">الراوي</b><p id="line"></p><div id="choices"></div><button id="next">متابعة ←</button></div>
+ <div id="fade"></div>
+</main>
+<script type="module" src="./game.js"></script>
+</body></html>
