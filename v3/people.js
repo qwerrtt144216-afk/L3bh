@@ -136,14 +136,14 @@ export function createPerson(THREE,id){
     update(dt,moving,sprinting){
       this.time+=dt;const t=this.time,w=moving?Math.sin(t*(sprinting?15:9)):0;
       pelvis.rotation.z=Math.sin(t*1.7)*.012;
-      torso.rotation.x=(moving?(sprinting?.08:.035):.018)+Math.sin(t*1.6)*.012;
+      torso.rotation.x=(moving?(sprinting ? 0.08 : 0.035):.018)+Math.sin(t*1.6)*.012;
       head.rotation.y=Math.sin(t*.62)*.055;
       head.rotation.x=this.mood==="sad"?.11:(this.mood==="shock"?-.12:Math.sin(t*.9)*.018);
       for(const side of [-1,1]){
-        joints["leg"+side].rotation.x=moving?w*side*(sprinting?.67:.43):Math.sin(t*1.1+side)*.018;
+        joints["leg"+side].rotation.x=moving?w*side*(sprinting ? 0.67 : 0.43):Math.sin(t*1.1+side)*.018;
         joints["knee"+side].rotation.x=moving?Math.max(0,-w*side)*.9:0;
         joints["foot"+side].rotation.x=moving?Math.max(0,w*side)*.16:0;
-        joints["arm"+side].rotation.x=moving?-w*side*(sprinting?.52:.30):Math.sin(t*1.25+side)*.018;
+        joints["arm"+side].rotation.x=moving?-w*side*(sprinting ? 0.52 : 0.30):Math.sin(t*1.25+side)*.018;
         joints["elbow"+side].rotation.x=moving?-.14:0;
       }
       if(this.pose==="sit"){
