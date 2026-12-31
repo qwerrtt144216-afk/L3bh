@@ -1,3 +1,4 @@
+# Publish the interactive SSH game from the v3 folder.
 name: Deploy SSH game to GitHub Pages
 
 on:
