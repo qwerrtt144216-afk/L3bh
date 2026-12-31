@@ -53,6 +53,7 @@ let sceneName='room',player=null,characters=[],hotspots=[],nearby=null,drag=null
 let started=false,dialogueBusy=false,phoneOpen=false,phoneAfter=null,runHeld=false,flashOn=false,flashLight=null;
 let chaseActive=false,chaseShadow=null,chaseTime=0,chaseComplete=false,cinema=false,fixedCamera=null;
 let currentChapter='الفصل الأول · يوم عادي';
+let lastPlayableScene='room',lastPlayablePosition=[0,0,1.7];
 const state={trust:0,khalid:0,ayad:0,sarah:0,privacy:0,evidence:[],memory:false,phoneRead:false,power:false,original:false,admitted:false,privateConfrontation:false};
 const rainSystems=[];
 const SAVE_KEY='ssh-last-one-v4';
@@ -61,7 +62,7 @@ let ambient=null,audioOn=true;
 function setChapter(name,objective,location){currentChapter=name;$('chapter').textContent=name;if(objective)$('objective').textContent=objective;if(location)$('location').textContent=location;}
 function toast(text){const el=$('toast');el.textContent=text;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2100);}
 function save(){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify({sceneName,position:player?player.group.position.toArray():[0,0,1.5],yaw,pitch,state,currentChapter,chaseComplete}));$('continue').hidden=false;}catch(e){}
+ try{if(player&&!cinema){lastPlayableScene=sceneName;lastPlayablePosition=player.group.position.toArray();}localStorage.setItem(SAVE_KEY,JSON.stringify({sceneName:cinema?lastPlayableScene:sceneName,position:cinema?lastPlayablePosition:(player?player.group.position.toArray():lastPlayablePosition),yaw,pitch,state,currentChapter,chaseComplete}));$('continue').hidden=false;}catch(e){}
 }
 function saved(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
 function addEvidence(key,label){
@@ -119,11 +120,11 @@ function makeRoom(){
  // Chair.
  cylinder(world,.32,.37,.15,dark,3.45,.20,-3.05,24);cylinder(world,.28,.28,.72,dark,3.45,.67,-3.05,20);box(world,.64,.95,.18,dark,3.45,1.18,-3.42,-.08);
  sign(world,-2.8,2.5,-6.25,'SSH','أيام المجموعة');
- addPerson('fahd',0,1.7,'idle');
  const photo=sphere(world,.14,mat(0x9b7d58,.5),-2.8,1.95,-6.05,1.25,1,.16);photo.name='oldPhoto';
  addHotspot('photo','افحص صورة المجموعة',-2.8,-5.45,inspectMemory,1.7);
  addHotspot('console','افحص جهاز PlayStation',.3,-4.8,inspectConsole,1.6);
  addHotspot('phone','افتح الهاتف',2.7,-3.5,openKhalidPhone,1.6);
+ addHotspot('sarahChat','افتح محادثة سارة',4.7,2.4,openSarahChat,1.65);
  addHotspot('window','انظر إلى المطر',-5.1,-.7,()=>showLines([['فهد','الجو اليوم يرد الروح…'],['الراوي','خلف الزجاج، استمر المطر الخفيف فوق شوارع القصيم.']],null),1.5);
  addHotspot('door','اخرج من الغرفة',0,5.7,leaveRoom,1.6);
  createRain(180);
@@ -162,7 +163,6 @@ function makeOutside(){
  sign(world,0,2.6,-8.5,'مركز الألعاب القديم','SSH · مغلق منذ مدة');
  box(world,6,3,.35,mat(0x353a3d),0,1.5,-9);
  box(world,1.5,2.4,.12,mat(0x4d3829),0,1.2,-8.78);
- addPerson('fahd',0,4,'idle');
  addPerson('fahd_friend',-2,1.4,'idle',.2);
  addPerson('mohammed',2,1.3,'hesitate',-.2);
  addHotspot('friend','تحدث مع صديق فهد',-2,1.4,talkToFriend,1.9);
@@ -192,7 +192,7 @@ function makeCenter(){
  box(world,1.1,1.25,.20,mat(0x303b40),-7.9,1.55,0);box(world,.8,.9,.035,mat(0x0d1419),-7.77,1.55,0);
  for(let i=0;i<3;i++){const c=mat([0xc24e3e,0x4a8fa3,0xc7a45e][i],.35,0,{emissive:[0x47110c,0x0c3041,0x4a3911][i],emissiveIntensity:state.power?.2:.04});sphere(world,.08,c,-7.73,1.85-i*.29,.09,1,1,.4);}
  box(world,1.15,.9,.62,mat(0x353b3d),4.8,.45,-8.4);box(world,.9,.58,.035,mat(0x101b20),4.8,.48,-8.06);
- addPerson('fahd',0,5,'idle');addPerson('mohammed',2.2,1.0,'idle',Math.PI);addPerson('fahd_friend',-2.8,1.3,'idle',-.1);
+ addPerson('mohammed',2.2,1.0,'idle',Math.PI);addPerson('fahd_friend',-2.8,1.3,'idle',-.1);
  if(state.power){const lights=[[-5,2.8,-2],[0,3.4,0],[5,2.8,3]];for(const p of lights){const l=new THREE.PointLight(0xffd69b,1.3,8);l.position.set(p[0],p[1],p[2]);world.add(l);}}
  addHotspot('groupPhoto','افحص صورة SSH القديمة',-3.6,1.0,inspectCenterPhoto,1.8);
  addHotspot('panel','افحص لوحة الكهرباء',-7.3,0,solvePower,1.8);
@@ -212,7 +212,6 @@ function makeHall(){
   box(world,1.0,.05,.28,mat(0x394247),0,3.95,z);
  }
  for(let i=0;i<6;i++)box(world,.5,.12,.42,mat(0x343a3a),-2.7+(i%2)*5,.08,-6+i*2);
- addPerson('fahd',0,6,'run');
  chaseShadow=new THREE.Group();chaseShadow.position.set(0,0,-5.8);world.add(chaseShadow);
  const ghostMat=new THREE.MeshStandardMaterial({color:0x090d11,roughness:1,transparent:true,opacity:.92});
  const ghostBody=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.56,5,10),ghostMat);ghostBody.position.y=1.1;chaseShadow.add(ghostBody);
@@ -236,7 +235,7 @@ function makeArchive(){
  box(world,2.2,.18,1.1,mat(0x594331),0,.95,-2.0);for(const x of [-.9,.9])box(world,.12,.9,.12,mat(0x49382b),x,.45,-2);
  box(world,1.45,1.05,.08,mat(0x11171c),0,1.62,-2.38);box(world,1.22,.82,.025,mat(0x174052,.24,.2,{emissive:0x174052,emissiveIntensity:.9}),0,1.62,-2.32);
  const ceiling=new THREE.PointLight(0xffd49b,1.1,13);ceiling.position.set(0,3.1,0);world.add(ceiling);
- addPerson('fahd',0,3.7,'idle');addPerson('ayyad',2.4,-.15,'hesitate',-Math.PI/2);addPerson('mohammed',-2.4,-.2,'hesitate',Math.PI/2);
+ addPerson('ayyad',2.4,-.15,'hesitate',-Math.PI/2);addPerson('mohammed',-2.4,-.2,'hesitate',Math.PI/2);
  if(state.original)addPerson('raed',0,-4,'hesitate',Math.PI);
  addHotspot('ayyad','تحدث مع عياد',2.4,-.15,talkToAyad,1.8);
  addHotspot('mohammed','اسأل محمد عن النسخة الأصلية',-2.4,-.2,talkToMohammedArchive,1.8);
@@ -259,6 +258,8 @@ function setScene(name,pos){
  if(!cinema&&name!=='memory'&&name!=='khalidRoom'){
    if(!player){player=createPerson(THREE,'fahd');peopleGroup.add(player.group);}
    const p=pos||[0,0,2.0];player.group.position.set(p[0],p[1],p[2]);attachFlashlight();
+   if(name==='center'||name==='hall'||name==='archive')$('flash').classList.remove('hidden');
+   lastPlayableScene=name;lastPlayablePosition=player.group.position.toArray();
  }
  yaw=0;pitch=.20;save();
 }
@@ -289,6 +290,16 @@ function showPhone(messages,after){
 function closePhone(){
  $('phone').classList.add('hidden');phoneOpen=false;const cb=phoneAfter;phoneAfter=null;if(cb)cb();
 }
+function openSarahChat(){
+ showPhone([['سارة','أدري إن صار بيننا أشياء كثير، بس ما كان قصدي كل اللي صار.','قبل أيام'],['فهد','ما عاد له داعي نتكلم.','قبل أيام'],['سارة','مثل ما تبي.','قبل أيام']],()=>{
+  showLines([['فهد','واضح إن فيه كلام كثير ما سمعته وقتها.']],()=>showChoices([['أعتذر لها باحترام وأحافظ على خصوصية كلامها'],['أترك المحادثة بدون رد'],['أرسل لها التسجيل وأسألها عنه']],i=>{
+   if(i===0){state.sarah=2;state.privacy=1;state.trust+=1;toast('حافظت على خصوصية سارة');}
+   else if(i===1){state.sarah=-1;state.privacy=0;}
+   else{state.sarah=-2;state.privacy=-1;}
+   save();dialogueBusy=false;$('dialogue').classList.add('hidden');
+  }));
+ });
+}
 function openKhalidPhone(){
  if(state.phoneRead){showPhone([['خالد','إذا احتجتني أنا موجود.','12:22 م'],['فهد','أدري، ما قصرت.','12:23 م'],['سارة','أتمنى إنك بخير.','قبل أيام']],null);return;}
  showPhone([
@@ -308,7 +319,7 @@ function leaveRoom(){
 }
 function talkToFriend(){
  showLines([['فهد الصديق','تأخرت.'],['فهد','وش عندك؟'],['فهد الصديق','محمد يقول لقى ملفات المجموعة، وأنا ما أبيك تدخل لحالك.'],['فهد','أنت تعرف وش موجود؟'],['فهد الصديق','أعرف إن فيه أشياء ما انقالت، بس ما عندي التسجيل كامل.']],()=>{
-  showChoices([['أسمع كلامه وأتعاون معه'],['أقول له ما أبي أحد يتدخل']],i=>{if(i===0){state.trust+=1;state.ayad+=1;}else state.trust-=1;save();dialogueBusy=false;toast(i===0?'زادت ثقة صديقك':'أغلقت باب المساعدة');});
+  showChoices([['أسمع كلامه وأتعاون معه'],['أقول له ما أبي أحد يتدخل']],i=>{if(i===0){state.trust+=1;state.ayad+=1;}else state.trust-=1;save();dialogueBusy=false;$('dialogue').classList.add('hidden');toast(i===0?'زادت ثقة صديقك':'أغلقت باب المساعدة');});
  });
 }
 function talkToMohammed(){
@@ -342,7 +353,7 @@ function finishChase(){
 function talkToAyad(){
  if(state.ayad>0){showLines([['عياد','الملف الأصلي هو اللي يوضح كل شيء.']],null);return;}
  showLines([['عياد','فهد، أدري إنك ما توقعت تشوفني.'],['فهد','وش جابك؟'],['عياد','نفس السبب اللي جابك. التسجيل اللي وصلك مو كامل.'],['فهد','يعني وش؟'],['عياد','يعني اللي سمعته ما كان الحقيقة كلها.'],['فهد','وليه ما قلت لي من البداية؟'],['عياد','حاولت، بس أنت كنت مقفل الباب بوجهي.']],()=>{
-  showChoices([['أسمع عياد للنهاية'],['أرفض أسمع أي تبرير']],i=>{if(i===0){state.ayad=2;state.trust+=2;addEvidence('ayadStatement','إفادة عياد');}else{state.ayad=-1;state.trust-=2;}save();dialogueBusy=false;});
+  showChoices([['أسمع عياد للنهاية'],['أرفض أسمع أي تبرير']],i=>{if(i===0){state.ayad=2;state.trust+=2;addEvidence('ayadStatement','إفادة عياد');}else{state.ayad=-1;state.trust-=2;}save();dialogueBusy=false;$('dialogue').classList.add('hidden');});
  });
 }
 function talkToMohammedArchive(){
@@ -421,7 +432,7 @@ function movePlayer(dt){
  if(moving){
   v.normalize();const speed=runHeld?4.15:2.15;
   player.group.position.addScaledVector(v,dt*speed);
-  player.group.rotation.y=Math.atan2(v.x,v.z)+Math.PI;
+  player.group.rotation.y=Math.atan2(v.x,v.z);
   const limit=sceneName==='room'?5.7:(sceneName==='archive'?5.8:sceneName==='hall'?3.4:sceneName==='center'?7.3:sceneName==='outside'?9.2:8.0);
   player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-limit,limit);
   player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-limit,limit);
@@ -492,7 +503,6 @@ $('saveExit').addEventListener('click',returnMenu);
 $('phoneButton').addEventListener('click',()=>{if(phoneOpen)closePhone();else showPhone([['خالد','أنا موجود متى ما احتجتني.','12:22 م'],['فهد','أدري، ما قصرت.','12:23 م'],['سارة','أتمنى إنك بخير.','قبل أيام']],null);});
 $('closePhone').addEventListener('click',closePhone);
 $('interact').addEventListener('click',interact);
-$('next').addEventListener('click',()=>{});
 $('run').addEventListener('pointerdown',e=>{runHeld=true;e.preventDefault();});
 window.addEventListener('pointerup',()=>{runHeld=false;});
 $('flash').addEventListener('click',()=>{flashOn=!flashOn;if(flashLight)flashLight.intensity=flashOn?2.7:0;$('flash').textContent=flashOn?'إطفاء':'مصباح';});
