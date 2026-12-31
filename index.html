@@ -1,68 +1,25 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#090e16"><title>آخر من بقي</title><link rel="stylesheet" href="style.css?v=26">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="0;url=./v3/">
+<meta name="theme-color" content="#080b10">
+<title>آخر من بقي — SSH</title>
+<style>
+html,body{margin:0;min-height:100%;background:#080b10;color:#f4efe6;font-family:Tahoma,Arial,sans-serif}
+main{min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px}
+b{font-size:32px;letter-spacing:6px;color:#d9b985}
+p{font-size:14px;color:#c9c3b8}
+a{color:#d9b985}
+</style>
 </head>
 <body>
-<div id="loading"><div class="loader-mark">N</div><div>آخر من بقي</div><small>يجري تجهيز العالم...</small></div>
-<main id="game">
- <section id="titleScreen" class="title-screen" aria-label="القائمة الرئيسية">
-  <div class="title-grain"></div>
-  <div class="title-topline"><span class="title-edition">حكاية تفاعلية</span><span class="title-index">01 / 01</span></div>
-  <div class="title-center">
-   <div class="title-kicker">كل ذكرى تترك أثرًا</div>
-   <h1>آخر من بقي</h1>
-   <p>بعض الحكايات لا تنتهي حين يرحل أصحابها.</p>
-   <div class="title-actions">
-    <button id="startStoryBtn" class="title-primary">ابدأ القصة <span>←</span></button>
-    <button id="continueStoryBtn" class="title-secondary hidden">متابعة</button>
-   </div>
-  </div>
-  <div class="title-bottom-left"><strong>SSH</strong><small>قصة واقعية خيالية</small></div>
-  <div class="title-bottom-right">اضغط للبدء <span>✦</span></div>
- </section>
- <div id="world"></div>
- <header class="hud-top"><div class="game-logo">آخر من بقي <small>حكاية لا تنتهي عند الوداع</small></div><div class="hud-actions"><button id="pauseBtn" aria-label="إيقاف مؤقت">Ⅱ</button><button id="soundBtn" aria-label="الصوت">♫</button><button id="restartBtn" aria-label="إعادة">↺</button></div></header>
- <div class="chapter-hud"><span id="chapter">الفصل الأول</span><span id="clock">12:18 ظهرًا</span></div>
- <div id="objective" class="objective">استكشف المكان</div>
- <div id="locationName" class="location-name">الحي السكني</div>
- <div id="guideArrow" class="guide-arrow hidden" aria-live="polite"><span id="guideArrowIcon">↑</span><small id="guideDistance">اتبع السهم</small></div>
- <div id="crosshair">＋</div>
- <div id="prompt" class="prompt hidden">اضغط تفاعل</div>
- <div id="cinemaCue" class="cinema-cue hidden">لقطة ثنائية</div>
- <section id="dialogue" class="dialogue hidden">
-  <div class="dialogue-head" id="dialogueHead">
-   <div class="dialogue-copy">
-    <div class="dialogue-top"><span id="speaker">الراوي</span><span id="sceneCount">مشهد 01</span></div>
-    <p id="line"></p>
-   </div>
-  </div><div id="choiceList"></div>
-  <button id="continueBtn">متابعة <span>←</span></button>
- </section>
- <div class="mobile-controls">
-  <div id="joystick" class="joystick"><div class="joy-base"></div><div id="joyThumb" class="joy-thumb"></div><small>تحرك</small></div>
-  <div class="look-hint">اسحب هنا لتحريك الكاميرا</div>
-  <button id="runBtn" class="run-btn" aria-pressed="false">ركض</button><button id="actionBtn" class="action-btn hidden">تفاعل</button>
- </div>
-
- <section id="pauseScreen" class="pause-screen hidden" aria-live="polite"><div class="pause-card"><div class="pause-kicker">آخر من بقي</div><h2>متوقف مؤقتًا</h2><p>خذ وقتك، حكاية فهد تنتظرك.</p><button id="resumeBtn" class="ending-primary">متابعة اللعب</button><button id="pauseRestartBtn" class="pause-secondary">إعادة القصة</button></div></section>
- <section id="phoneOverlay" class="phone-overlay hidden" aria-live="polite"><div class="phone-shell"><div class="phone-speaker"></div><div class="phone-header"><div><small>رسالة واردة</small><strong id="phoneSender">خالد</strong></div><button id="phoneClose" aria-label="إغلاق الرسالة">×</button></div><div class="phone-message-meta">الآن · رسالة خاصة</div><div class="phone-messages" id="phoneMessages"></div><div class="phone-typing" id="phoneTyping">يكتب الآن <span>•••</span></div><div class="phone-home"></div></div></section>
- <section id="endingScreen" class="ending-screen hidden" aria-live="polite">
-  <div class="ending-grain"></div><div class="ending-card">
-   <div class="ending-kicker" id="endingKicker">آخر من بقي · الخاتمة</div>
-   <div class="ending-symbol" id="endingSymbol">✦</div>
-   <div class="ending-type" id="endingType">نهاية سعيدة</div>
-   <h1 id="endingTitle">بقي الود</h1>
-   <p id="endingText"></p>
-   <div class="ending-credit">قصة واقعية خيالية<br><strong>قصة وإعداد: SSH</strong></div>
-   <div class="ending-actions"><button id="endingRestart" class="ending-primary">إعادة القصة</button><a class="ending-social" href="https://www.tiktok.com/@8.i_9?_r=1&_t=ZS-9CBupr4JoEI" target="_blank" rel="noopener noreferrer">تابعني على TikTok ↗</a></div>
-  </div>
- </section>
- <div id="toast" class="toast"></div>
- <div id="fade"></div>
+<main>
+<b>SSH</b>
+<p>يجري فتح لعبة آخر من بقي…</p>
+<a href="./v3/">ابدأ اللعبة</a>
 </main>
-<script src="story.js?v=26"></script>
-<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0"}}</script>
-<script type="module" src="game.js?v=26"></script>
-</body></html>
+<script>window.location.replace("./v3/");</script>
+</body>
+</html>
