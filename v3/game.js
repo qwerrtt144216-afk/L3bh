@@ -120,7 +120,7 @@ function makeRoom(){
  }
  box(world,.07,1.72,.07,trim,-6.10,2.08,-.55,0,0,Math.PI/2);
  const windowGlow=new THREE.PointLight(0xb6d8e5,1.15,10);windowGlow.position.set(-5.25,2.9,-.55);world.add(windowGlow);
- const sunPatch=box(world,2.8,.012,2.2,mat(0xb3a18a,.98,{transparent:true,opacity:.12}),-3.4,.012,-.4);
+ const sunPatch=box(world,2.8,.012,2.2,mat(0xb3a18a,.98,0,{transparent:true,opacity:.12}),-3.4,.012,-.4);
  // Large rug with woven border and small pattern details.
  box(world,5.25,.045,4.0,mat(0x8b7562),.1,.035,.55);
  box(world,5.02,.018,3.78,mat(0x354b58),.065,.064,.55);
@@ -193,7 +193,6 @@ function makeRoom(){
  box(world,.28,.13,.22,mat(0x11171c,.4),2.35,1.04,-4.35);
  // Headphones on a stand and a second controller resting beside the screen.
  cylinder(world,.035,.045,.48,metal,4.18,1.20,-4.40,12);
- tube;
  const headBand=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,20,Math.PI),mat(0x171b20));
  headBand.position.set(4.18,1.50,-4.40);headBand.rotation.z=Math.PI;world.add(headBand);
  for(const x of [4.02,4.34])box(world,.10,.18,.09,dark,x,1.34,-4.40);
@@ -212,7 +211,7 @@ function makeRoom(){
  box(world,.24,.055,.25,mat(0xd0d1cb,.35),-.28,.68,-5.62);
  // Console body with ports, status light and a game case.
  box(world,.88,.13,.52,mat(0x20262b,.4),.78,.76,-5.68);
- box(world,.22,.018,.015,mat(0x6aa6b1,.3,{emissive:0x315c68,emissiveIntensity:.8}),.78,.82,-5.405);
+ box(world,.22,.018,.015,mat(0x6aa6b1,.3,0,{emissive:0x315c68,emissiveIntensity:.8}),.78,.82,-5.405);
  box(world,.42,.025,.30,mat(0x4a5660),1.42,.68,-5.62);
  // Gaming chair, soft seat, back and arm rests.
  cylinder(world,.34,.34,.13,dark,3.35,.23,-3.20,24);
