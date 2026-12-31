@@ -96,39 +96,170 @@ function resetWorld(){
  $('prompt').classList.add('hidden');$('interact').classList.add('hidden');$('flash').classList.add('hidden');
 }
 function makeRoom(){
- setMood(false);scene.background=new THREE.Color(0x9eb3bc);scene.fog=new THREE.Fog(0x9eb3bc,18,60);
- plane(world,13,13,0x655b51,.0);
- const wall=mat(0xc8b99f),trim=mat(0x735d49),wood=mat(0x644a37),dark=mat(0x1a2026,.62),fabric=mat(0x96938c,.98),glass=mat(0x6f9eae,.22,.2,{emissive:0x263f4b,emissiveIntensity:.28});
- box(world,13,3.5,.24,wall,0,1.75,-6.45);box(world,.24,3.5,13,wall,-6.45,1.75,0);box(world,.24,3.5,13,wall,6.45,1.75,0);
- box(world,4.7,3.5,.24,wall,-4.15,1.75,6.45);box(world,4.7,3.5,.24,wall,4.15,1.75,6.45);
- // Rain window and a soft cool daylight.
- box(world,2.55,1.65,.06,glass,-6.30,2.05,-.6,0,Math.PI/2,0);
- box(world,.10,1.8,.10,trim,-6.2,2.05,-1.88);box(world,.10,1.8,.10,trim,-6.2,2.05,.68);box(world,.1,.1,2.65,trim,-6.2,2.85,-.6);
- const windowGlow=new THREE.PointLight(0x9ec8dc,.8,8);windowGlow.position.set(-5.4,2.8,-.5);world.add(windowGlow);
- // Bed, pillows and bedside drawer.
- box(world,2.9,.32,3.6,wood,-3.6,.35,3.5);box(world,2.72,.18,3.35,fabric,-3.6,.60,3.5);
- box(world,2.48,.20,.85,mat(0xd9d1c5),-3.6,.78,2.25);box(world,.62,.74,.62,wood,-5.1,.38,4.6);box(world,.72,.08,.72,trim,-5.1,.78,4.6);
- // Desk, monitor, console, headphones and controller.
- box(world,3.35,.14,1.05,wood,3.45,.92,-4.65);
- for(const x of [2.1,4.8])for(const z of [-5.05,-4.25])box(world,.11,.9,.11,trim,x,.43,z);
- box(world,1.65,1.12,.12,dark,3.45,1.62,-5.12);box(world,1.48,.91,.025,mat(0x25475c,.3,.2,{emissive:0x102d3d,emissiveIntensity:.9}),3.45,1.63,-5.04);
- box(world,.86,.15,.52,dark,3.45,1.02,-4.35);box(world,.38,.08,.22,mat(0x11161b,.4),2.62,1.04,-4.35);
- sphere(world,.17,mat(0x161b21,.5),4.4,1.08,-4.6,.9,.55,1.15);
- // Television and PlayStation on opposite wall.
- box(world,3.0,1.75,.13,dark,0,1.55,-6.20);box(world,2.8,1.55,.025,mat(0x18313c,.22,.1,{emissive:0x0c2936,emissiveIntensity:.75}),0,1.57,-6.11);
- box(world,3.5,.22,.7,wood,0,.55,-5.9);box(world,.8,.15,.48,dark,.2,.76,-5.76);box(world,.23,.05,.23,mat(0xd7d2c9,.4),-.62,.72,-5.76);
- // Chair.
- cylinder(world,.32,.37,.15,dark,3.45,.20,-3.05,24);cylinder(world,.28,.28,.72,dark,3.45,.67,-3.05,20);box(world,.64,.95,.18,dark,3.45,1.18,-3.42,-.08);
- sign(world,-2.8,2.5,-6.25,'SSH','أيام المجموعة');
- const photo=sphere(world,.14,mat(0x9b7d58,.5),-2.8,1.95,-6.05,1.25,1,.16);photo.name='oldPhoto';
+ setMood(false);
+ scene.background=new THREE.Color(0xa9bbc0);
+ scene.fog=new THREE.Fog(0xa9bbc0,20,64);
+ // A lived-in Qassimi bedroom: soft noon light, warm furniture and everyday clutter.
+ const floor=mat(0x74685c,.96),wall=mat(0xd3c7b4),wallSide=mat(0xc9bba7),trim=mat(0x82694f),wood=mat(0x694b35),woodLight=mat(0x987453),dark=mat(0x171d23,.55),fabric=mat(0x9d9b94,.98),navy=mat(0x283b50),paper=mat(0xe5ddca,.98),metal=mat(0x4b5359,.42,.55);
+ plane(world,13,13,0x756b60,.0);
+ box(world,13,3.5,.24,wall,0,1.75,-6.45);
+ box(world,.24,3.5,13,wallSide,-6.45,1.75,0);
+ box(world,.24,3.5,13,wallSide,6.45,1.75,0);
+ box(world,4.7,3.5,.24,wall,-4.15,1.75,6.45);
+ box(world,4.7,3.5,.24,wall,4.15,1.75,6.45);
+ // Skirting and ceiling edge make the room read as a real interior.
+ for(const z of [-6.30,6.30])box(world,12.55,.12,.08,trim,0,.12,z);
+ box(world,.08,.12,12.5,trim,-6.30,.12,0);box(world,.08,.12,12.5,trim,6.30,.12,0);
+ // Window, curtain rail, fabric curtains and rainy Qassim daylight.
+ box(world,2.85,1.82,.07,mat(0x6e9baa,.2,.12,{emissive:0x365c6c,emissiveIntensity:.48}),-6.28,2.08,-.55,0,Math.PI/2,0);
+ box(world,.10,1.95,.12,trim,-6.18,2.08,-2.02);box(world,.10,1.95,.12,trim,-6.18,2.08,.92);
+ box(world,.10,.10,3.05,trim,-6.18,3.05,-.55);
+ for(const z of [-1.95,.82]){
+  box(world,.18,1.95,.22,mat(0x7d8790),-6.08,2.03,z);
+  for(let k=0;k<3;k++)box(world,.045,1.85,.20,mat(k%2?0x929aa0:0x737e88),-5.97,2.03,z+(k-1)*.045);
+ }
+ box(world,.07,1.72,.07,trim,-6.10,2.08,-.55,0,0,Math.PI/2);
+ const windowGlow=new THREE.PointLight(0xb6d8e5,1.15,10);windowGlow.position.set(-5.25,2.9,-.55);world.add(windowGlow);
+ const sunPatch=box(world,2.8,.012,2.2,mat(0xb3a18a,.98,{transparent:true,opacity:.12}),-3.4,.012,-.4);
+ // Large rug with woven border and small pattern details.
+ box(world,5.25,.045,4.0,mat(0x8b7562),.1,.035,.55);
+ box(world,5.02,.018,3.78,mat(0x354b58),.065,.064,.55);
+ box(world,4.76,.012,3.52,mat(0xb69a76),.065,.077,.55);
+ for(let i=0;i<7;i++){
+  box(world,.035,.012,3.2,mat(i%2?0x354b58:0xc1a57d),-2.15+i*.72,.088,.55);
+ }
+ // Bed, layered bedding, pillows and a casually folded blanket.
+ box(world,3.05,.34,3.72,wood,-3.55,.34,3.48);
+ box(world,2.90,.10,3.55,mat(0xddd7cb),-3.55,.57,3.48);
+ box(world,2.78,.13,2.45,mat(0x7f929d),-3.55,.68,4.02);
+ box(world,2.75,.12,1.0,mat(0x343f4c),-3.55,.69,2.30);
+ box(world,1.02,.15,.72,mat(0xe6e0d5),-4.25,.79,2.05);
+ box(world,1.02,.15,.72,mat(0xe6e0d5),-2.88,.79,2.05);
+ box(world,2.55,.08,1.25,mat(0x9d9a91),-3.55,.78,4.25,.02,0,.04);
+ // Bedside drawer, lamp, books, phone charger and water bottle.
+ box(world,.82,.82,.78,wood,-5.15,.43,1.70);
+ box(world,.88,.08,.84,woodLight,-5.15,.88,1.70);
+ box(world,.68,.24,.025,trim,-5.15,.56,1.30);
+ box(world,.48,.035,.35,paper,-5.15,.96,1.65);
+ for(let i=0;i<3;i++)box(world,.32,.045,.24,mat([0x6f8290,0x9c775a,0x53636d][i]),-5.18+i*.025,1.01+i*.048,1.66);
+ cylinder(world,.07,.08,.28,mat(0x6b9b9b,.3),-4.92,1.10,1.72,18);
+ cylinder(world,.074,.074,.025,mat(0x9ec3c6,.2),-4.92,1.25,1.72,18);
+ const bedsideLamp=cylinder(world,.11,.15,.035,mat(0x4b4037),-5.35,.97,1.48,20);
+ cylinder(world,.17,.11,.24,mat(0xd4bd91,.65),-5.35,1.12,1.48,20);
+ const lampLight=new THREE.PointLight(0xffd19a,.42,4);lampLight.position.set(-5.35,1.45,1.48);world.add(lampLight);
+ // Full wardrobe with doors, handles, top storage and shoes beside it.
+ box(world,1.85,2.75,.72,mat(0x594331),5.20,1.38,4.85);
+ box(world,.82,2.56,.035,woodLight,4.77,1.38,4.46);
+ box(world,.82,2.56,.035,wood,5.62,1.38,4.46);
+ for(const x of [5.08,5.35])sphere(world,.035,metal,x,1.42,4.39,1,1,1);
+ box(world,1.95,.12,.82,woodLight,5.20,2.82,4.85);
+ for(let i=0;i<3;i++)box(world,.42,.12,.25,mat([0x313b48,0x9a7759,0x4d606c][i]),4.62+i*.48,2.92,4.80);
+ for(let i=0;i<3;i++){
+  box(world,.43,.12,.72,mat(i===1?0x303c49:0x5b5147),4.60+i*.52,.10,3.82);
+  box(world,.45,.045,.80,mat(0x171b20),4.60+i*.52,.17,3.82);
+ }
+ // Open bookshelf: stacked books, a small plant and personal objects.
+ box(world,1.35,2.55,.48,wood,5.55,1.28,-1.20);
+ for(const y of [.42,1.05,1.68,2.30])box(world,1.27,.055,.52,woodLight,5.55,y,-.92);
+ const bookCols=[0x6e4850,0x3d5b69,0xb08c5f,0x5c6652,0x3d4655,0x9b6e52,0x657d83,0x88735c];
+ for(let row=0;row<3;row++)for(let j=0;j<5;j++){
+  const h=.32+(j%2)*.10;
+  box(world,.14,h,.24,mat(bookCols[(row*5+j)%bookCols.length]),5.08+j*.22,.47+row*.63+h/2,-.88,0,0,(j%3-1)*.035);
+ }
+ cylinder(world,.12,.15,.20,mat(0x9c7853),5.30,2.48,-.88,16);
+ sphere(world,.22,mat(0x557b5b),5.30,2.70,-.88,.9,1.15,.9);
+ // Desk and gaming station: monitor, PC tower, keyboard, mouse, speakers and controller.
+ box(world,3.55,.16,1.18,wood,3.35,.92,-4.72);
+ for(const x of [1.80,4.90])for(const z of [-5.15,-4.30])box(world,.12,.90,.12,trim,x,.44,z);
+ box(world,1.75,1.15,.14,dark,3.35,1.62,-5.25);
+ const monitor=box(world,1.59,.96,.025,mat(0x173747,.22,.12,{emissive:0x12374a,emissiveIntensity:1.05}),3.35,1.63,-5.16);
+ box(world,.15,.35,.15,metal,3.35,1.05,-5.14);box(world,.68,.055,.34,dark,3.35,.99,-5.12);
+ // Tiny game scene on the monitor instead of a blank glowing rectangle.
+ const gameCanvas=document.createElement('canvas');gameCanvas.width=640;gameCanvas.height=360;
+ const gctx=gameCanvas.getContext('2d');
+ const sky=gctx.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#274b61');sky.addColorStop(.62,'#718a8b');sky.addColorStop(1,'#293b3e');
+ gctx.fillStyle=sky;gctx.fillRect(0,0,640,360);gctx.fillStyle='#d4c39b';gctx.fillRect(0,245,640,115);
+ gctx.fillStyle='#182a35';gctx.fillRect(60,125,125,120);gctx.fillRect(450,95,125,150);
+ gctx.fillStyle='#9b7954';gctx.fillRect(265,185,110,60);gctx.fillStyle='#e4d4b4';gctx.font='bold 24px Tahoma';gctx.textAlign='center';gctx.fillText('PLAYER 1',320,45);
+ const gameTexture=new THREE.CanvasTexture(gameCanvas);gameTexture.colorSpace=THREE.SRGBColorSpace;
+ monitor.material=new THREE.MeshBasicMaterial({map:gameTexture});
+ box(world,1.20,.075,.42,dark,3.35,1.03,-4.22);
+ for(let i=0;i<14;i++)box(world,.055,.025,.24,mat(i%4===0?0xc6a77d:0x343b42),2.82+i*.081,1.08,-4.22);
+ box(world,.18,.025,.25,mat(0x1c2228),2.45,1.04,-4.22);
+ sphere(world,.025,mat(0xb7a17e),2.45,1.08,-4.20,.8,.8,.8);
+ box(world,.46,.72,.64,dark,4.65,1.30,-4.18);
+ box(world,.32,.43,.025,mat(0x293b42,.3,.1,{emissive:0x17333b,emissiveIntensity:.3}),4.65,1.32,-3.84);
+ for(let i=0;i<3;i++)sphere(world,.025,mat(i===0?0x58a6a0:0x252a2e),4.65,1.44-i*.12,-3.82);
+ box(world,.28,.13,.22,mat(0x11171c,.4),2.35,1.04,-4.35);
+ // Headphones on a stand and a second controller resting beside the screen.
+ cylinder(world,.035,.045,.48,metal,4.18,1.20,-4.40,12);
+ tube;
+ const headBand=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,20,Math.PI),mat(0x171b20));
+ headBand.position.set(4.18,1.50,-4.40);headBand.rotation.z=Math.PI;world.add(headBand);
+ for(const x of [4.02,4.34])box(world,.10,.18,.09,dark,x,1.34,-4.40);
+ box(world,.28,.055,.17,mat(0x1b2229,.4),2.05,1.04,-4.38);
+ for(const x of [1.98,2.12])sphere(world,.035,mat(0xc5b28c),x,1.08,-4.38);
+ // A separate TV and PlayStation shelf, visible from the room entrance.
+ box(world,3.15,1.78,.15,dark,0,1.62,-6.22);
+ const tvCanvas=document.createElement('canvas');tvCanvas.width=640;tvCanvas.height=360;
+ const tvctx=tvCanvas.getContext('2d');tvctx.fillStyle='#142b39';tvctx.fillRect(0,0,640,360);
+ const tvGrad=tvctx.createLinearGradient(0,0,640,360);tvGrad.addColorStop(0,'#1d5363');tvGrad.addColorStop(1,'#101c2b');
+ tvctx.fillStyle=tvGrad;tvctx.fillRect(0,0,640,360);tvctx.fillStyle='#d4bd8b';tvctx.font='bold 34px Tahoma';tvctx.textAlign='center';tvctx.fillText('SSH  •  GAME PAUSED',320,190);
+ const tvTex=new THREE.CanvasTexture(tvCanvas);tvTex.colorSpace=THREE.SRGBColorSpace;
+ box(world,2.94,1.58,.025,new THREE.MeshBasicMaterial({map:tvTex}),0,1.63,-6.13);
+ box(world,3.55,.20,.72,wood,0,.56,-5.87);
+ box(world,1.05,.14,.48,dark,-.75,.75,-5.62);
+ box(world,.24,.055,.25,mat(0xd0d1cb,.35),-.28,.68,-5.62);
+ // Console body with ports, status light and a game case.
+ box(world,.88,.13,.52,mat(0x20262b,.4),.78,.76,-5.68);
+ box(world,.22,.018,.015,mat(0x6aa6b1,.3,{emissive:0x315c68,emissiveIntensity:.8}),.78,.82,-5.405);
+ box(world,.42,.025,.30,mat(0x4a5660),1.42,.68,-5.62);
+ // Gaming chair, soft seat, back and arm rests.
+ cylinder(world,.34,.34,.13,dark,3.35,.23,-3.20,24);
+ cylinder(world,.07,.07,.48,metal,3.35,.53,-3.20,16);
+ box(world,.72,.16,.72,mat(0x29333d),3.35,.83,-3.20);
+ box(world,.76,1.02,.20,mat(0x222c36),3.35,1.39,-3.52,-.07);
+ for(const x of [2.91,3.79])box(world,.10,.42,.48,mat(0x222a32),x,.98,-3.22);
+ // Study corner: notebooks, pens, school bag and folded hoodie.
+ box(world,1.35,.08,.82,woodLight,1.30,.52,2.55);
+ for(let i=0;i<4;i++)box(world,.75,.035,.52,mat([0xe2d8c4,0x9c7762,0x4d6876,0xe0d9ce][i]),1.10+i*.035,.59+i*.04,2.55);
+ box(world,.36,.025,.20,mat(0x263744),1.82,.77,2.50);
+ cylinder(world,.018,.018,.28,mat(0x272b2e),1.80,.92,2.48,8);
+ box(world,.62,.52,.30,mat(0x283f50),.65,.30,3.0);
+ box(world,.62,.06,.30,mat(0x344f60),.65,.58,3.0);
+ sphere(world,.035,metal,.65,.61,3.0);
+ // Laundry basket, spare shoes and a casually dropped backpack.
+ cylinder(world,.34,.30,.52,mat(0x7d817d),5.45,.30,2.95,20);
+ for(let i=0;i<8;i++)box(world,.025,.42,.03,mat(0x9ca19a),5.45+Math.cos(i*Math.PI/4)*.30,.30,2.95+Math.sin(i*Math.PI/4)*.30);
+ box(world,.56,.46,.25,mat(0x303d4a),-5.15,.28,-3.85,.12,0,-.1);
+ box(world,.42,.28,.12,mat(0x4c5e6a),-5.15,.55,-3.86);
+ // Wall art: framed personal photo, football/game poster, clock and pinned notes.
+ sign(world,-2.85,2.55,-6.27,'SSH','أيام المجموعة');
+ box(world,1.12,.82,.10,woodLight,-4.65,2.35,-6.24);
+ box(world,.96,.66,.025,mat(0x314e59),-4.65,2.35,-6.17);
+ for(let i=0;i<3;i++)sphere(world,.10,mat([0xc89e78,0x293a48,0xd1c2a6][i]),-4.90+i*.23,2.32,-6.13,.8,1.2,.35);
+ box(world,.92,1.22,.08,woodLight,4.95,2.48,-6.24);
+ box(world,.78,1.08,.025,mat(0x273d4b),4.95,2.48,-6.17);
+ for(let i=0;i<4;i++)box(world,.68,.018,.025,mat(0xb7a27c),4.95,2.10+i*.23,-6.14);
+ cylinder(world,.25,.25,.045,mat(0xeee5d4),-.15,2.82,-6.24,32);
+ cylinder(world,.015,.015,.07,mat(0x353b40),-.15,2.82,-6.19,8);
+ box(world,.015,.12,.012,mat(0x353b40),-.15,2.87,-6.16);
+ box(world,.10,.015,.012,mat(0x353b40),-.10,2.82,-6.16);
+ // Small wall shelf with books, keepsakes and a warm LED strip.
+ box(world,2.0,.10,.38,woodLight,2.75,2.65,-6.08);
+ for(let i=0;i<5;i++)box(world,.12,.36,.22,mat(bookCols[i]),2.05+i*.18,2.88,-6.02);
+ for(let i=0;i<8;i++)sphere(world,.018,mat(0xd3b985,.45),1.82+i*.25,2.57,-5.86);
+ // The old group photo is a real framed object and an inspectable story clue.
  addHotspot('photo','افحص صورة المجموعة',-2.8,-5.45,inspectMemory,1.7);
  addHotspot('console','افحص جهاز PlayStation',.3,-4.8,inspectConsole,1.6);
  addHotspot('phone','افتح الهاتف',2.7,-3.5,openKhalidPhone,1.6);
  addHotspot('sarahChat','افتح محادثة سارة',4.7,2.4,openSarahChat,1.65);
  addHotspot('window','انظر إلى المطر',-5.1,-.7,()=>showLines([['فهد','الجو اليوم يرد الروح…'],['الراوي','خلف الزجاج، استمر المطر الخفيف فوق شوارع القصيم.']],null),1.5);
+ addHotspot('desk','افحص مكتب الألعاب',3.35,-4.35,()=>showLines([['فهد','كل شيء بمكانه تقريبًا… إلا إني ما رتبت الكتب من الأسبوع اللي راح.'],['الراوي','على طرف المكتب دفتر المدرسة، وسماعة اللعب، ويد تحكم ثانية.']],null),1.7);
+ addHotspot('wardrobe','افحص الدولاب',5.15,4.1,()=>showLines([['فهد','لازم أرتب ملابسي بعدين.']],null),1.5);
  addHotspot('door','اخرج من الغرفة',0,5.7,leaveRoom,1.6);
- createRain(180);
- setChapter('الفصل الأول · يوم عادي','استكشف الغرفة، ثم افحص الهاتف وصورة المجموعة.','غرفة فهد · القصيم');
+ createRain(240);
+ setChapter('الفصل الأول · يوم عادي','أنهِ جولتك، ثم افحص الهاتف وصورة المجموعة.','غرفة فهد · القصيم');
 }
 function makeMemory(){
  setMood(false);scene.background=new THREE.Color(0x463f37);scene.fog=new THREE.Fog(0x463f37,14,36);
