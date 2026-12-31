@@ -151,7 +151,6 @@ function makeKhalidRoom(){
  box(world,1.25,.5,.65,mat(0x31383c),2.75,.28,-2.6);box(world,1.25,.8,.16,mat(0x252c31),2.75,.72,-2.9);
  const chair=addPerson('khalid',2.25,-1.5,'sit',Math.PI);
  chair.showPad(true);
- addPerson('khalid',-3.0,2.0,'idle',0).group.scale.setScalar(.001);
  const lamp=new THREE.PointLight(0xffca8a,1.1,10);lamp.position.set(2.2,2.7,-1.5);world.add(lamp);
  cinema=true;fixedCamera={pos:new THREE.Vector3(4.4,2.65,3.2),look:new THREE.Vector3(.1,1.1,-1.7)};
 }
@@ -472,7 +471,7 @@ function movePlayer(dt){
   v.normalize();const speed=runHeld?4.15:2.15;
   player.group.position.addScaledVector(v,dt*speed);
   player.group.rotation.y=Math.atan2(v.x,v.z);
-  const limit=sceneName==='room'?5.7:(sceneName==='archive'?5.8:sceneName==='hall'?3.4:sceneName==='center'?7.3:sceneName==='outside'?9.2:8.0);
+  const limit=sceneName==='room'?5.7:(sceneName==='archive'?5.8:sceneName==='hall'?8.2:sceneName==='center'?9.2:sceneName==='outside'?9.2:8.0);
   player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-limit,limit);
   player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-limit,limit);
  }
