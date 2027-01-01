@@ -167,7 +167,7 @@ function addPerson(id,x,z,pose='idle',rot=0){
  const c=createPerson(THREE,id);c.group.position.set(x,0,z);c.group.rotation.y=rot;c.setPose(pose);
  const fallbackUpdate=c.update.bind(c);
  c.update=function(dt,moving,sprinting){fallbackUpdate(dt,moving,sprinting);if(this.updateHuman)this.updateHuman(dt,moving,sprinting);};
- peopleGroup.add(c.group);characters.push(c);attachHumanForm(c,id);return c;
+ peopleGroup.add(c.group);characters.push(c);return c;
 }
 function attachFlashlight(){
  if(!player)return;
@@ -473,7 +473,7 @@ function setScene(name,pos){
  else if(name==='hall')makeHall();
  else if(name==='archive')makeArchive();
  if(!cinema&&name!=='memory'&&name!=='khalidRoom'){
-   if(!player){player=createPerson(THREE,'fahd');const fallbackUpdate=player.update.bind(player);player.update=function(dt,moving,sprinting){fallbackUpdate(dt,moving,sprinting);if(this.updateHuman)this.updateHuman(dt,moving,sprinting);};peopleGroup.add(player.group);attachHumanForm(player,'fahd');}
+   if(!player){player=createPerson(THREE,'fahd');const fallbackUpdate=player.update.bind(player);player.update=function(dt,moving,sprinting){fallbackUpdate(dt,moving,sprinting);if(this.updateHuman)this.updateHuman(dt,moving,sprinting);};peopleGroup.add(player.group);}
    const p=pos||[0,0,2.0];player.group.position.set(p[0],p[1],p[2]);attachFlashlight();
    if(name==='center'||name==='hall'||name==='archive')$('flash').classList.remove('hidden');
    lastPlayableScene=name;lastPlayablePosition=player.group.position.toArray();
