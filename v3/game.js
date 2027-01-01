@@ -710,8 +710,8 @@ function movePlayer(dt){
 function updateCamera(dt){
  if(cinema&&fixedCamera){camera.position.lerp(fixedCamera.pos,.035);camera.lookAt(fixedCamera.look);return;}
  if(!player)return;
- const distance=7.0,cos=Math.cos(pitch);
- const target=new THREE.Vector3(player.group.position.x+Math.sin(yaw)*distance*cos,player.group.position.y+3.05+Math.sin(pitch)*distance*.20,player.group.position.z+Math.cos(yaw)*distance*cos);
+ const distance=5.8,cos=Math.cos(pitch);
+ const target=new THREE.Vector3(player.group.position.x-Math.sin(yaw)*distance*cos,player.group.position.y+2.15+Math.sin(pitch)*distance*.30,player.group.position.z-Math.cos(yaw)*distance*cos);
  camera.position.lerp(target,Math.min(1,dt*7));
  camera.lookAt(player.group.position.x,player.group.position.y+1.0,player.group.position.z);
 }
