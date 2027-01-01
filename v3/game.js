@@ -1,5 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {createPerson} from './people.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
@@ -78,8 +80,80 @@ function createRain(count=360){
  const p=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb4c9d5,size:.045,transparent:true,opacity:.55}));
  world.add(p);rainSystems.push(p);return p;
 }
+const humanLoader=new GLTFLoader();
+const humanSources={
+ male:'https://grab3d.com/dl/teen-character-rigged/teen-character-rigged.glb',
+ female:'https://grab3d.com/dl/teen-girl-rigged/teen-girl-rigged.glb'
+};
+const humanCache={male:null,female:null};
+const humanLoading={male:null,female:null};
+function getHumanAsset(kind){
+ if(humanCache[kind])return Promise.resolve(humanCache[kind]);
+ if(!humanLoading[kind]){
+  humanLoading[kind]=new Promise((resolve,reject)=>{
+   humanLoader.load(humanSources[kind],g=>{humanCache[kind]=g;resolve(g);},undefined,reject);
+  });
+ }
+ return humanLoading[kind];
+}
+function attachHumanForm(character,id){
+ const kind=id==='sara'?'female':'male';
+ getHumanAsset(kind).then(gltf=>{
+  if(!character||!character.group)return;
+  const model=SkeletonUtils.clone(gltf.scene);
+  model.name='SSH_Human_'+id;
+  model.traverse(o=>{
+   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.envMapIntensity=.65;}}
+  });
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const targetHeight=id==='sara'?1.62:1.72;
+  const scale=targetHeight/Math.max(size.y,.01);
+  model.scale.setScalar(scale);
+  model.position.y=-bounds.min.y*scale;
+  // Sara's clothing is tinted toward the blue palette requested for her character.
+  if(id==='sara')model.traverse(o=>{
+   if(!o.isMesh||!o.material)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   for(const m of mats){
+    const n=(m.name||'').toLowerCase();
+    if(n.includes('hood')||n.includes('top')||n.includes('shirt')||n.includes('cloth'))m.color?.set(0x668fc5);
+   }
+  });
+  for(const child of character.group.children)child.visible=false;
+  character.group.add(model);
+  const mixer=new THREE.AnimationMixer(model);
+  const clips=gltf.animations||[];
+  const findClip=terms=>clips.find(a=>terms.some(t=>a.name.toLowerCase().includes(t)));
+  const walk=findClip(['walk']);
+  const run=findClip(['run']);
+  const idle=findClip(['idle','stand']);
+  character.humanModel=model;
+  character.humanMixer=mixer;
+  character.humanActions={walk:walk?mixer.clipAction(walk):null,run:run?mixer.clipAction(run):null,idle:idle?mixer.clipAction(idle):null};
+  character.humanCurrent=null;
+  if(character.humanActions.idle){character.humanActions.idle.play();character.humanCurrent='idle';}
+  character.updateHuman=(dt,moving,sprinting)=>{
+   const actions=character.humanActions;
+   const next=moving?(sprinting&&actions.run?'run':(actions.walk?'walk':(actions.run?'run':null))):(actions.idle?'idle':null);
+   if(next!==character.humanCurrent){
+    const action=next?actions[next]:null;
+    const previous=character.humanCurrent?actions[character.humanCurrent]:null;
+    if(action){action.reset().fadeIn(.18).play();}
+    if(previous&&previous!==action)previous.fadeOut(.18);
+    character.humanCurrent=next;
+   }
+   mixer.update(dt);
+  };
+ }).catch(err=>{
+  console.warn('SSH human model could not load; procedural fallback remains active.',id,err);
+ });
+}
 function addPerson(id,x,z,pose='idle',rot=0){
- const c=createPerson(THREE,id);c.group.position.set(x,0,z);c.group.rotation.y=rot;c.setPose(pose);peopleGroup.add(c.group);characters.push(c);return c;
+ const c=createPerson(THREE,id);c.group.position.set(x,0,z);c.group.rotation.y=rot;c.setPose(pose);
+ const fallbackUpdate=c.update.bind(c);
+ c.update=function(dt,moving,sprinting){fallbackUpdate(dt,moving,sprinting);if(this.updateHuman)this.updateHuman(dt,moving,sprinting);};
+ peopleGroup.add(c.group);characters.push(c);attachHumanForm(c,id);return c;
 }
 function attachFlashlight(){
  if(!player)return;
@@ -385,7 +459,7 @@ function setScene(name,pos){
  else if(name==='hall')makeHall();
  else if(name==='archive')makeArchive();
  if(!cinema&&name!=='memory'&&name!=='khalidRoom'){
-   if(!player){player=createPerson(THREE,'fahd');peopleGroup.add(player.group);}
+   if(!player){player=createPerson(THREE,'fahd');const fallbackUpdate=player.update.bind(player);player.update=function(dt,moving,sprinting){fallbackUpdate(dt,moving,sprinting);if(this.updateHuman)this.updateHuman(dt,moving,sprinting);};peopleGroup.add(player.group);attachHumanForm(player,'fahd');}
    const p=pos||[0,0,2.0];player.group.position.set(p[0],p[1],p[2]);attachFlashlight();
    if(name==='center'||name==='hall'||name==='archive')$('flash').classList.remove('hidden');
    lastPlayableScene=name;lastPlayablePosition=player.group.position.toArray();
