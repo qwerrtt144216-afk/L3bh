@@ -3,7 +3,7 @@ import {createPerson} from './people.js';
 
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -15,7 +15,7 @@ $('world').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9baab1);
 scene.fog=new THREE.Fog(0x9baab1,14,48);
-const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.08,120);
+const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,.08,120);
 const hemi=new THREE.HemisphereLight(0xddebf2,0x51483f,1.65);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe2c1,2.5);sun.position.set(-5,10,7);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
@@ -622,10 +622,10 @@ function movePlayer(dt){
 function updateCamera(dt){
  if(cinema&&fixedCamera){camera.position.lerp(fixedCamera.pos,.035);camera.lookAt(fixedCamera.look);return;}
  if(!player)return;
- const distance=4.4,cos=Math.cos(pitch);
- const target=new THREE.Vector3(player.group.position.x+Math.sin(yaw)*distance*cos,player.group.position.y+2.05+Math.sin(pitch)*distance*.55,player.group.position.z+Math.cos(yaw)*distance*cos);
+ const distance=3.55,cos=Math.cos(pitch);
+ const target=new THREE.Vector3(player.group.position.x+Math.sin(yaw)*distance*cos,player.group.position.y+1.72+Math.sin(pitch)*distance*.48,player.group.position.z+Math.cos(yaw)*distance*cos);
  camera.position.lerp(target,Math.min(1,dt*7));
- camera.lookAt(player.group.position.x,player.group.position.y+1.02,player.group.position.z);
+ camera.lookAt(player.group.position.x,player.group.position.y+1.08,player.group.position.z);
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
@@ -716,7 +716,7 @@ window.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')move.y=-
 window.addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))move.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))move.x=0;});
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 });
 window.addEventListener('pagehide',save);
 const s=saved();if(s)$('continue').hidden=false;
