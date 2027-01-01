@@ -132,7 +132,7 @@ function attachHumanForm(character,id){
   });
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
-  const targetHeight=id==='sara'?1.62:1.72;
+  const targetHeight=id==='sara'?1.48:1.53;
   const scale=targetHeight/Math.max(size.y,.01);
   model.scale.setScalar(scale);
   model.position.y=-bounds.min.y*scale;
@@ -710,10 +710,10 @@ function movePlayer(dt){
 function updateCamera(dt){
  if(cinema&&fixedCamera){camera.position.lerp(fixedCamera.pos,.035);camera.lookAt(fixedCamera.look);return;}
  if(!player)return;
- const distance=3.55,cos=Math.cos(pitch);
- const target=new THREE.Vector3(player.group.position.x+Math.sin(yaw)*distance*cos,player.group.position.y+1.72+Math.sin(pitch)*distance*.48,player.group.position.z+Math.cos(yaw)*distance*cos);
+ const distance=4.25,cos=Math.cos(pitch);
+ const target=new THREE.Vector3(player.group.position.x+Math.sin(yaw)*distance*cos,player.group.position.y+1.48+Math.sin(pitch)*distance*.48,player.group.position.z+Math.cos(yaw)*distance*cos);
  camera.position.lerp(target,Math.min(1,dt*7));
- camera.lookAt(player.group.position.x,player.group.position.y+1.08,player.group.position.z);
+ camera.lookAt(player.group.position.x,player.group.position.y+.96,player.group.position.z);
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
