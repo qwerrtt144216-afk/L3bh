@@ -1,5 +1,5 @@
 const defs = {
-  fahd:{name:"فهد",height:1.78,skin:0xc98e6d,hair:0x17120f,eye:0x4b3326,shirt:0x15191e,shirt2:0x252b31,pants:0x282d36,shoe:0x15171b,style:"curls"},
+  fahd:{name:"فهد",height:1.83,skin:0xc98e6d,hair:0x17120f,eye:0x4b3326,shirt:0x15191e,shirt2:0x252b31,pants:0x282d36,shoe:0x15171b,style:"curls"},
   fahd_friend:{name:"صديق فهد",height:1.75,skin:0xd1a07e,hair:0x211915,eye:0x38291e,shirt:0xe5e0d8,shirt2:0xc8d1d4,pants:0x38516a,shoe:0xe1e0db,style:"short"},
   sara:{name:"سارة",height:1.66,skin:0xe3b493,hair:0x94846e,eye:0x87924e,shirt:0x20539a,shirt2:0x2c6ab8,pants:0x292d35,shoe:0xe7e5df,style:"wavy",female:true},
   khalid:{name:"خالد",height:1.76,skin:0xc99470,hair:0x171311,eye:0x493225,shirt:0x20252b,shirt2:0x343b42,pants:0x303e50,shoe:0x17191d,style:"short"},
@@ -27,6 +27,8 @@ function tube(THREE,parent,mat,points,r){
 
 export function createPerson(THREE,id){
   const d=defs[id]||defs.fahd, root=new THREE.Group();root.name="SSH_"+id;
+  // Fahd is intentionally a little taller and more grown-up in silhouette (about 17 years old).
+  if(id==="fahd")root.scale.setScalar(1.06);
   const skin=material(THREE,d.skin,.65), skinShade=material(THREE,new THREE.Color(d.skin).multiplyScalar(.86).getHex(),.72);
   const hair=material(THREE,d.hair,.9), hairLite=material(THREE,new THREE.Color(d.hair).multiplyScalar(1.35).getHex(),.9);
   const shirt=material(THREE,d.shirt,.92), shirt2=material(THREE,d.shirt2,.9), pants=material(THREE,d.pants,.94);
