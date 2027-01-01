@@ -28,7 +28,7 @@ function tube(THREE,parent,mat,points,r){
 export function createPerson(THREE,id){
   const d=defs[id]||defs.fahd, root=new THREE.Group();root.name="SSH_"+id;
   // Age-appropriate teen proportions across the cast; keep Sara's proportions distinct.
-  const stature={fahd:1.06,fahd_friend:1.04,sara:1.015,khalid:1.045,ayyad:1.035,mohammed:1.045,raed:1.05};
+  const stature={fahd:.90,fahd_friend:.90,sara:.90,khalid:.90,ayyad:.90,mohammed:.90,raed:.90};
   root.scale.setScalar(stature[id]||1);
   const skin=material(THREE,d.skin,.65), skinShade=material(THREE,new THREE.Color(d.skin).multiplyScalar(.86).getHex(),.72);
   const hair=material(THREE,d.hair,.9), hairLite=material(THREE,new THREE.Color(d.hair).multiplyScalar(1.35).getHex(),.9);
