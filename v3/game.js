@@ -1,6 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {createPerson} from './people.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 
 const $=id=>document.getElementById(id);
@@ -80,19 +82,18 @@ function createRain(count=360){
  const p=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb4c9d5,size:.045,transparent:true,opacity:.55}));
  world.add(p);rainSystems.push(p);return p;
 }
-const humanLoader=new GLTFLoader();
+const ktx2Loader=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/').detectSupport(renderer);
+const humanLoader=new GLTFLoader().setKTX2Loader(ktx2Loader).setMeshoptDecoder(MeshoptDecoder);
 const humanSources={
- male:'https://grab3d.com/dl/teen-character-rigged/teen-character-rigged.glb',
- female:'https://grab3d.com/dl/teen-girl-rigged/teen-girl-rigged.glb'
+ male:'https://tevy.dev/models/casual-walker/v1/lod1.glb',
+ female:'https://tevy.dev/models/hiker/v1/lod1.glb'
 };
 const humanCache={male:null,female:null};
 const humanLoading={male:null,female:null};
 function getHumanAsset(kind){
  if(humanCache[kind])return Promise.resolve(humanCache[kind]);
  if(!humanLoading[kind]){
-  humanLoading[kind]=new Promise((resolve,reject)=>{
-   humanLoader.load(humanSources[kind],g=>{humanCache[kind]=g;resolve(g);},undefined,reject);
-  });
+  humanLoading[kind]=humanLoader.loadAsync(humanSources[kind]).then(gltf=>{humanCache[kind]=gltf;return gltf;});
  }
  return humanLoading[kind];
 }
@@ -103,7 +104,31 @@ function attachHumanForm(character,id){
   const model=SkeletonUtils.clone(gltf.scene);
   model.name='SSH_Human_'+id;
   model.traverse(o=>{
-   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.envMapIntensity=.65;}}
+   if(o.isMesh){
+    o.castShadow=true;o.receiveShadow=true;
+    const list=Array.isArray(o.material)?o.material:[o.material];
+    o.material=Array.isArray(o.material)?list.map(m=>m.clone()):list[0].clone();
+   }
+  });
+  const outfit={
+   fahd:{Top:0x20252b,Bottom:0x292d36,Hair:0x17120f},
+   fahd_friend:{Top:0xe5e0d8,Bottom:0x38516a,Hair:0x211915},
+   khalid:{Top:0x20252b,Bottom:0x303e50,Hair:0x171311},
+   ayyad:{Top:0x17191e,Bottom:0x292d33,Hair:0x1a1512},
+   mohammed:{Top:0xe6e0d6,Bottom:0x292d33,Hair:0x201914},
+   raed:{Top:0x282d34,Bottom:0x202329,Hair:0x17110e},
+   sara:{Top:0x2862a8,Bottom:0x303744,Hair:0x94846e}
+  }[id]||{};
+  model.traverse(o=>{
+   if(!o.isMesh||!o.material)return;
+   const list=Array.isArray(o.material)?o.material:[o.material];
+   for(const m of list){
+    const n=(m.name||'').toLowerCase();
+    if(n.includes('top')&&outfit.Top)m.color.setHex(outfit.Top);
+    else if((n.includes('bottom')||n.includes('trouser')||n.includes('pant'))&&outfit.Bottom)m.color.setHex(outfit.Bottom);
+    else if(n.includes('hair')&&outfit.Hair)m.color.setHex(outfit.Hair);
+    m.roughness=Math.max(m.roughness||.7,.62);
+   }
   });
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
@@ -111,23 +136,12 @@ function attachHumanForm(character,id){
   const scale=targetHeight/Math.max(size.y,.01);
   model.scale.setScalar(scale);
   model.position.y=-bounds.min.y*scale;
-  // Sara's clothing is tinted toward the blue palette requested for her character.
-  if(id==='sara')model.traverse(o=>{
-   if(!o.isMesh||!o.material)return;
-   const mats=Array.isArray(o.material)?o.material:[o.material];
-   for(const m of mats){
-    const n=(m.name||'').toLowerCase();
-    if(n.includes('hood')||n.includes('top')||n.includes('shirt')||n.includes('cloth'))m.color?.set(0x668fc5);
-   }
-  });
   for(const child of character.group.children)child.visible=false;
   character.group.add(model);
   const mixer=new THREE.AnimationMixer(model);
   const clips=gltf.animations||[];
   const findClip=terms=>clips.find(a=>terms.some(t=>a.name.toLowerCase().includes(t)));
-  const walk=findClip(['walk']);
-  const run=findClip(['run']);
-  const idle=findClip(['idle','stand']);
+  const walk=findClip(['walk']),run=findClip(['run']),idle=findClip(['idle']);
   character.humanModel=model;
   character.humanMixer=mixer;
   character.humanActions={walk:walk?mixer.clipAction(walk):null,run:run?mixer.clipAction(run):null,idle:idle?mixer.clipAction(idle):null};
@@ -139,14 +153,14 @@ function attachHumanForm(character,id){
    if(next!==character.humanCurrent){
     const action=next?actions[next]:null;
     const previous=character.humanCurrent?actions[character.humanCurrent]:null;
-    if(action){action.reset().fadeIn(.18).play();}
-    if(previous&&previous!==action)previous.fadeOut(.18);
+    if(action)action.reset().fadeIn(.2).play();
+    if(previous&&previous!==action)previous.fadeOut(.2);
     character.humanCurrent=next;
    }
    mixer.update(dt);
   };
  }).catch(err=>{
-  console.warn('SSH human model could not load; procedural fallback remains active.',id,err);
+  console.warn('SSH human asset failed; procedural safety model remains visible.',id,err);
  });
 }
 function addPerson(id,x,z,pose='idle',rot=0){
