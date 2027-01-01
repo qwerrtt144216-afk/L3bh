@@ -27,8 +27,9 @@ function tube(THREE,parent,mat,points,r){
 
 export function createPerson(THREE,id){
   const d=defs[id]||defs.fahd, root=new THREE.Group();root.name="SSH_"+id;
-  // Fahd is intentionally a little taller and more grown-up in silhouette (about 17 years old).
-  if(id==="fahd")root.scale.setScalar(1.06);
+  // Age-appropriate teen proportions across the cast; keep Sara's proportions distinct.
+  const stature={fahd:1.06,fahd_friend:1.04,sara:1.015,khalid:1.045,ayyad:1.035,mohammed:1.045,raed:1.05};
+  root.scale.setScalar(stature[id]||1);
   const skin=material(THREE,d.skin,.65), skinShade=material(THREE,new THREE.Color(d.skin).multiplyScalar(.86).getHex(),.72);
   const hair=material(THREE,d.hair,.9), hairLite=material(THREE,new THREE.Color(d.hair).multiplyScalar(1.35).getHex(),.9);
   const shirt=material(THREE,d.shirt,.92), shirt2=material(THREE,d.shirt2,.9), pants=material(THREE,d.pants,.94);
@@ -55,6 +56,9 @@ export function createPerson(THREE,id){
   const neck=new THREE.Group();neck.position.set(0,.39,0);torso.add(neck);joints.neck=neck;
   capsule(THREE,neck,skin,.048,.07,[0,.035,0]);
   const head=new THREE.Group();head.position.set(0,.105,0);neck.add(head);joints.head=head;
+  // Subtle teen body proportions: slightly broader shoulders and a little less oversized head.
+  if(!d.female){torso.scale.x=1.035;head.scale.setScalar(.975);}
+
   sphere(THREE,head,skin,[0,0,0],[.094,.126,.088],28);
   sphere(THREE,head,skinShade,[0,-.064,.012],[.074,.054,.078],20);
   sphere(THREE,head,skin,[0,.004,.074],[.018,.024,.018],16);
