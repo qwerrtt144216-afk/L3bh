@@ -40,12 +40,25 @@ export function createPerson(THREE,id){
   capsule(THREE,torso,shirt,.135,.34,[0,.16,0]);
   sphere(THREE,torso,shirt,[0,.29,0],[.18,.115,.115],24);
   sphere(THREE,torso,shirt2,[0,.02,.005],[.145,.10,.11],20);
+  // Hoodie details: a soft raised hood, front pocket and drawstrings.
+  const hood=new THREE.Mesh(new THREE.TorusGeometry(.105,.027,10,24),shirt);
+  hood.position.set(0,.345,-.055);hood.rotation.x=.12;hood.castShadow=true;torso.add(hood);
+  const pocket=new THREE.Mesh(new THREE.BoxGeometry(.19,.085,.018),shirt2);
+  pocket.position.set(0,.055,.119);pocket.castShadow=true;torso.add(pocket);
+  for(const side of [-1,1]){
+    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,.105,8),shirt2);
+    cord.position.set(side*.035,.205,.122);cord.rotation.z=side*.08;torso.add(cord);
+    sphere(THREE,torso,shirt2,[side*.035,.151,.122],[.008,.009,.008],8);
+  }
   const neck=new THREE.Group();neck.position.set(0,.39,0);torso.add(neck);joints.neck=neck;
   capsule(THREE,neck,skin,.048,.07,[0,.035,0]);
   const head=new THREE.Group();head.position.set(0,.105,0);neck.add(head);joints.head=head;
   sphere(THREE,head,skin,[0,0,0],[.094,.126,.088],28);
   sphere(THREE,head,skinShade,[0,-.064,.012],[.074,.054,.078],20);
   sphere(THREE,head,skin,[0,.004,.074],[.018,.024,.018],16);
+  // Subtle nose bridge and tip add definition to the face at gameplay distance.
+  sphere(THREE,head,skinShade,[0,-.006,.091],[.010,.027,.012],14);
+  sphere(THREE,head,skin,[0,-.024,.099],[.014,.011,.014],14);
   sphere(THREE,head,skin,[.094,-.005,0],[.018,.029,.018],14);
   sphere(THREE,head,skin,[-.094,-.005,0],[.018,.029,.018],14);
   // Eye sockets, eyes, irises and pupils are separate meshes so the gaze reads at gameplay distance.
